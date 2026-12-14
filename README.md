@@ -81,5 +81,5 @@ O painel de administração também tem o botão **Baixar backup completo**, que
 - **Validação do prêmio:** antes de marcar "Validada – a entregar", confira na base o número da proposta, o vendedor, a data da venda e a 1ª parcela paga.
 - **Fotos do cartaz:** o backup diário não copia os arquivos de foto. Ao fim da temporada, baixe as fotos aprovadas em **Storage → cartaz**.
 - **Senha esquecida (vendedor):** no app, "Esqueci minha senha" pede chave P, CPF e os 4 últimos dígitos do celular cadastrado. Após 5 tentativas erradas em 1 hora, a chave é bloqueada por 1 hora. Quem não conseguir pede ao gestor: em Administração → Constância do mês → "Senha provisória".
-- **Senha esquecida (administrador):** no Supabase, Authentication → Users → abra o usuário admin e defina uma senha nova; ou peça ao suporte técnico para rodar a troca no SQL Editor.
+- **Senha esquecida (administrador):** no Supabase, abra o SQL Editor do projeto e rode `update auth.users set encrypted_password = extensions.crypt('NovaSenha123', extensions.gen_salt('bf')) where email = 'f6250426@admin.roleta-canalparceiro.com.br';`, trocando `NovaSenha123` pela senha nova.
 - **Aparelho compartilhado:** a sessão fica só na aba do navegador. Ao fechar, o próximo acesso começa do zero. Há também o botão **Sair**.
