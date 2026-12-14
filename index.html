@@ -82,6 +82,7 @@ header h1{color:var(--ink);margin-bottom:14px}
 .teaser .pr li{background:#0b1640;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
 .status-camp{display:inline-block;font-weight:900;border-radius:8px;padding:4px 12px}
 .status-camp.on{background:var(--ok);color:#06281c}.status-camp.off{background:var(--bad);color:#2a0710}
+body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,body.so-vitrine header .chips,body.so-vitrine #nv{display:none!important}
 </style>
 <div id="teaser" class="teaser hide"></div>
 <section id="v-entrar" class="card hide" style="max-width:520px;margin-inline:auto">
@@ -324,6 +325,10 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <p>Situação: <span id="camp-status" class="status-camp off">FECHADA</span></p>
     <p class="mut" id="camp-txt"></p>
     <div class="row"><button id="b-camp">Abrir campanha</button><span id="camp-msg" class="mut small"></span></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+    <p>Cadastro antecipado: <span id="cad-status" class="status-camp off">BLOQUEADO</span></p>
+    <p class="mut" id="cad-txt"></p>
+    <div class="row"><button class="ghost" id="b-cad">Liberar cadastro</button><span id="cad-msg" class="mut small"></span></div>
   </div>
   <div class="card">
     <h2>Relatório de giros e prêmios</h2>

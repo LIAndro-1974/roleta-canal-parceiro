@@ -587,3 +587,36 @@ end $$;
 revoke all on function public.campanha_aberta(), public.trava_campanha(), public.admin_campanha(boolean), public.status_campanha() from public, anon, authenticated;
 grant execute on function public.status_campanha() to anon, authenticated;
 grant execute on function public.admin_campanha(boolean) to authenticated;
+-- ---------- modo vitrine: até a aprovação, o link mostra só o "Em breve" ----------
+update public.config set valor = valor || '{"cadastro": false}'::jsonb where chave = 'campanha' and not (valor ? 'cadastro');
+create or replace function public.cadastro_liberado() returns boolean language sql stable security definer set search_path = public as
+$$ select campanha_aberta() or coalesce((cfg('campanha')->>'cadastro')::boolean, false) $$;
+create or replace function public.status_campanha() returns jsonb language sql stable security definer set search_path = public as
+$$ select jsonb_build_object('aberta', campanha_aberta(), 'cadastro', cadastro_liberado(), 'temporada', temporada(), 'hoje', hoje()) $$;
+create or replace function public.admin_campanha(p_aberta boolean) returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then return jsonb_build_object('erro','Acesso negado.'); end if;
+  update config set valor = valor || jsonb_build_object('aberta', p_aberta), atualizado_em = now(), atualizado_por = login_admin() where chave = 'campanha';
+  perform registra(case when p_aberta then 'Campanha ABERTA' else 'Campanha FECHADA' end, null, null, 'Pela administração');
+  return jsonb_build_object('ok', true, 'aberta', p_aberta);
+end $$;
+create or replace function public.admin_cadastro(p_liberado boolean) returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then return jsonb_build_object('erro','Acesso negado.'); end if;
+  update config set valor = valor || jsonb_build_object('cadastro', p_liberado), atualizado_em = now(), atualizado_por = login_admin() where chave = 'campanha';
+  perform registra(case when p_liberado then 'Cadastro antecipado LIBERADO' else 'Cadastro antecipado BLOQUEADO' end, null, null, 'Pela administração');
+  return jsonb_build_object('ok', true, 'cadastro', p_liberado);
+end $$;
+-- trava do cadastro enquanto o link está só em vitrine
+do $$
+declare def text;
+begin
+  def := pg_get_functiondef('public.cadastrar(text,text,text,text,text,text)'::regprocedure);
+  if position('cadastro_liberado()' in def) = 0 then
+    execute regexp_replace(def, E'\nbegin\n', E'\nbegin\n  if not cadastro_liberado() then return jsonb_build_object(''erro'', ''O cadastro ainda não foi liberado. Aguarde a estreia!''); end if;\n');
+  end if;
+end $$;
+revoke all on function public.cadastro_liberado(), public.admin_cadastro(boolean) from public, anon, authenticated;
+grant execute on function public.admin_cadastro(boolean) to authenticated;
+grant execute on function public.status_campanha() to anon, authenticated;
+grant execute on function public.admin_campanha(boolean) to authenticated;

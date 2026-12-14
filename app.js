@@ -293,7 +293,7 @@ function home() {
 }
 
 // ---------- vitrine e status da campanha ----------
-async function carregaCampanha() { try { const r = await rpc('status_campanha'); campanha = r; if (r.temporada) temp = r.temporada; } catch (e) {} atualizaCabecalho(); }
+async function carregaCampanha() { try { const r = await rpc('status_campanha'); campanha = r; if (r.temporada) temp = r.temporada; } catch (e) {} document.body.classList.toggle('so-vitrine', !campanha.aberta && !campanha.cadastro); atualizaCabecalho(); }
 function renderTeaser() {
   const t = $('teaser'), fechada = !campanha.aberta;
   t.classList.toggle('hide', !fechada || !['v-entrar','v-cad','v-home'].some(v => !$(v).classList.contains('hide')));
@@ -302,7 +302,7 @@ function renderTeaser() {
   t.innerHTML = `<span class="em">EM BREVE</span><h2>${esc(temp.nome)}</h2><b class="dias">${dias > 1 ? 'Faltam ' + dias + ' dias' : dias === 1 ? 'Estreia amanhã!' : 'Estreia em breve!'}</b>
     <p class="mut" style="margin:4px 0 0">Estreia em ${ddmm(isoLocal(temp.ini))}. A cada venda da semana, você responde 3 perguntas e gira a roleta.</p>
     <ul class="pr"><li>Pontos Livelo</li><li>Brindes BB Consórcios</li><li>Até 1 celular por mês</li></ul>
-    <p class="small mut" style="margin:6px 0 0">Já crie seu acesso e faça seu cadastro: na estreia, é só vender e girar.</p>`;
+    <p class="small mut" style="margin:6px 0 0">${campanha.cadastro ? 'Já crie seu acesso e faça seu cadastro: na estreia, é só vender e girar.' : 'O acesso será liberado aqui. Fique de olho!'}</p>`;
 }
 
 // ---------- recuperar senha ----------
@@ -343,10 +343,17 @@ function renderCamp() { const on = !!campanha.aberta;
   $('camp-status').textContent = on ? 'ABERTA' : 'FECHADA'; $('camp-status').className = 'status-camp ' + (on ? 'on' : 'off');
   $('camp-txt').textContent = on ? 'Os vendedores estão registrando propostas e girando a roleta.' : `Os vendedores veem a vitrine "Em breve" e podem criar acesso e cadastro, mas ainda não giram. Abra no dia da estreia (${ddmm(isoLocal(temp.ini))}).`;
   $('b-camp').textContent = on ? 'Fechar campanha' : 'Abrir campanha'; delete $('b-camp').dataset.confirmar; $('camp-msg').textContent = ''; }
+function renderCad() { const on = !!campanha.cadastro, aberta = !!campanha.aberta;
+  $('cad-status').textContent = on ? 'LIBERADO' : 'BLOQUEADO'; $('cad-status').className = 'status-camp ' + (on ? 'on' : 'off');
+  $('cad-txt').textContent = aberta ? 'Com a campanha aberta, o cadastro fica sempre liberado.' : on ? 'Os vendedores já podem criar acesso e fazer o cadastro, mas ainda não giram.' : 'O link mostra só a vitrine "Em breve": sem tela de login, sem cadastro e sem as regras. Ideal enquanto o regulamento está em aprovação.';
+  $('b-cad').textContent = on ? 'Bloquear cadastro' : 'Liberar cadastro'; $('b-cad').disabled = aberta; delete $('b-cad').dataset.confirmar; $('cad-msg').textContent = ''; }
+$('b-cad').addEventListener('click', async () => { const b = $('b-cad'), liberar = !campanha.cadastro;
+  if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = liberar ? 'Confirmar: LIBERAR cadastro' : 'Confirmar: BLOQUEAR cadastro'; return; }
+  b.disabled = true; try { await rpc('admin_cadastro', { p_liberado: liberar }); await carregaCampanha(); renderCad(); } catch (e) { $('cad-msg').textContent = erroTxt(e); } b.disabled = false; renderCad(); });
 $('b-camp').addEventListener('click', async () => { const b = $('b-camp'), abrir = !campanha.aberta;
   if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = abrir ? 'Confirmar: ABRIR agora' : 'Confirmar: FECHAR agora'; $('camp-msg').textContent = abrir ? 'Os giros serão liberados para todos os vendedores.' : 'Os giros param na hora para todos os vendedores.'; return; }
-  b.disabled = true; try { await rpc('admin_campanha', { p_aberta: abrir }); await carregaCampanha(); renderCamp(); await carregaAdm(); renderAdm(); } catch (e) { $('camp-msg').textContent = erroTxt(e); } b.disabled = false; });
-async function entraAdmin() { limpaLogins(); await carregaCampanha(); renderCamp(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
+  b.disabled = true; try { await rpc('admin_campanha', { p_aberta: abrir }); await carregaCampanha(); renderCamp(); renderCad(); await carregaAdm(); renderAdm(); } catch (e) { $('camp-msg').textContent = erroTxt(e); } b.disabled = false; });
+async function entraAdmin() { limpaLogins(); await carregaCampanha(); renderCamp(); renderCad(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
 STATUS.forEach(s => $('flt').insertAdjacentHTML('beforeend', `<option>${esc(s)}</option>`));
 function renderAdm() {
   const V = id => A.vend[id] || {}, f = $('flt').value, rows = A.giros.filter(g => !f || g.status === f), cont = s => A.giros.filter(g => g.status === s).length;
