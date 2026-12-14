@@ -212,7 +212,7 @@ $('f-entrar').addEventListener('submit', async e => { e.preventDefault();
   $('b-entrar').disabled = false;
 });
 async function carregaPainel() { await carregaCampanha(); painel = await rpc('meu_painel'); perfil = painel.vendedor; if (painel.temporada) temp = painel.temporada; atualizaCabecalho(); }
-async function entrouVendedor() { $('nsair').classList.remove('hide'); await carregaPainel(); perfil ? home() : preencheCad(); }
+async function entrouVendedor() { limpaLogins(); $('nsair').classList.remove('hide'); await carregaPainel(); perfil ? home() : preencheCad(); }
 $('f-cad').addEventListener('submit', async e => { e.preventDefault();
   try { await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value });
     await carregaPainel(); msg('cad-err', ''); home(); } catch (err) { msg('cad-err', erroTxt(err)); } });
@@ -346,7 +346,7 @@ function renderCamp() { const on = !!campanha.aberta;
 $('b-camp').addEventListener('click', async () => { const b = $('b-camp'), abrir = !campanha.aberta;
   if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = abrir ? 'Confirmar: ABRIR agora' : 'Confirmar: FECHAR agora'; $('camp-msg').textContent = abrir ? 'Os giros serão liberados para todos os vendedores.' : 'Os giros param na hora para todos os vendedores.'; return; }
   b.disabled = true; try { await rpc('admin_campanha', { p_aberta: abrir }); await carregaCampanha(); renderCamp(); await carregaAdm(); renderAdm(); } catch (e) { $('camp-msg').textContent = erroTxt(e); } b.disabled = false; });
-async function entraAdmin() { await carregaCampanha(); renderCamp(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
+async function entraAdmin() { limpaLogins(); await carregaCampanha(); renderCamp(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
 STATUS.forEach(s => $('flt').insertAdjacentHTML('beforeend', `<option>${esc(s)}</option>`));
 function renderAdm() {
   const V = id => A.vend[id] || {}, f = $('flt').value, rows = A.giros.filter(g => !f || g.status === f), cont = s => A.giros.filter(g => g.status === s).length;
@@ -443,14 +443,18 @@ $('pesos').addEventListener('input', simula);
 $('b-precos').addEventListener('click', async () => { const v = { ponto: +$('sim-ponto').value || 0, brinde: +$('sim-brinde').value || 0, cel: +$('sim-cel').value || 0, volume: +$('sim-vol').value || 0 };
   try { await rpc('admin_config', { p_chave: 'precos', p_valor: v }); A.precos = v; $('sim-msg').textContent = 'Preços salvos.'; } catch (e) { $('sim-msg').textContent = erroTxt(e); } });
 
+// ---------- campos de login sem preenchimento automático ----------
+document.querySelectorAll('.sem-auto').forEach(i => { const lib = () => i.removeAttribute('readonly'); i.addEventListener('focus', lib); i.addEventListener('pointerdown', lib); i.addEventListener('touchstart', lib, { passive: true }); });
+function limpaLogins() { ['e-chave','e-senha','e-conf','l-user','l-pass'].forEach(id => { const i = $(id); if (i) { i.value = ''; if (i.classList.contains('sem-auto')) i.setAttribute('readonly', ''); } }); }
+
 // ---------- rotas ----------
 async function sair() { try { if (papel === 'admin') await rpc('admin_registro', { p_tipo: 'Logout', p_detalhe: 'Saída do painel' }); } catch (e) {}
-  await sb.auth.signOut(); papel = null; adm = null; painel = null; perfil = null; atual = null; fim = false; $('nsair').classList.add('hide'); location.hash = '#vendedor'; rota(); }
+  await sb.auth.signOut(); limpaLogins(); papel = null; adm = null; painel = null; perfil = null; atual = null; fim = false; $('nsair').classList.add('hide'); location.hash = '#vendedor'; rota(); }
 function rota() {
   const h = location.hash;
-  $('nv').classList.toggle('on', h !== '#admin'); $('na').classList.toggle('on', h === '#admin');
+  $('nv').classList.toggle('on', h !== '#admin'); $('na').classList.toggle('on', h === '#admin'); $('na').classList.toggle('hide', h !== '#admin');
   if (h === '#sair') return sair();
-  if (h === '#admin') return papel === 'admin' ? entraAdmin() : (msg('login-err', ''), show('v-login'));
+  if (h === '#admin') return papel === 'admin' ? entraAdmin() : (msg('login-err', ''), limpaLogins(), show('v-login'));
   if (papel !== 'vendedor') return telaEntrar(false);
   if (fim) return show('v-fim'); if (atual) return; perfil ? home() : preencheCad();
 }
@@ -461,7 +465,8 @@ $('nv').addEventListener('click', () => { if (location.hash === '#vendedor') { f
 (async () => {
   desenha(); await carregaCampanha();
   // cada acesso começa na tela inicial; quem já está logado nesta aba continua
-  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  if (location.hash !== '#admin') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  limpaLogins();
   const { data } = await sb.auth.getSession();
   const email = data?.session?.user?.email || '';
   if (email.includes('@vendedor.')) { papel = 'vendedor'; try { await entrouVendedor(); return; } catch (e) {} }

@@ -67,7 +67,7 @@ header h1{color:var(--ink);margin-bottom:14px}
     <li>Até <b>2 giros</b> por semana</li>
     <li><b>Constância</b>: selos e giro bônus</li>
   </ul>
-  <nav id="nav"><a href="#vendedor" id="nv">Vendedor</a><a href="#admin" id="na">Administração</a><a href="#sair" id="nsair" class="hide">Sair</a></nav>
+  <nav id="nav"><a href="#vendedor" id="nv">Vendedor</a><a href="#admin" id="na" class="hide">Administração</a><a href="#sair" id="nsair" class="hide">Sair</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -87,9 +87,9 @@ header h1{color:var(--ink);margin-bottom:14px}
 <section id="v-entrar" class="card hide" style="max-width:520px;margin-inline:auto">
   <h2 id="ent-tit">Entre para jogar</h2>
   <p class="mut" id="ent-sub">Use sua chave P e sua senha.</p>
-  <form id="f-entrar">
-    <label for="e-chave">Chave P</label><input id="e-chave" required placeholder="P0000000" maxlength="8" autocapitalize="characters" autocomplete="username">
-    <label for="e-senha">Senha</label><input id="e-senha" type="password" required autocomplete="current-password">
+  <form id="f-entrar" autocomplete="off">
+    <label for="e-chave">Chave P</label><input id="e-chave" required placeholder="P0000000" maxlength="8" autocapitalize="characters" autocomplete="off" data-lpignore="true" readonly class="sem-auto">
+    <label for="e-senha">Senha</label><input id="e-senha" type="password" required autocomplete="new-password" data-lpignore="true" readonly class="sem-auto">
     <div id="e-conf-box" class="hide"><label for="e-conf">Confirme a senha</label><input id="e-conf" type="password" autocomplete="new-password"></div>
     <p class="mut small">Senha com pelo menos 8 caracteres, com letras e números.</p>
     <p id="ent-err" class="err hide"></p>
@@ -296,9 +296,9 @@ body.modo-roleta #v-roda{padding:12px}
 <section id="v-login" class="card hide" style="max-width:520px;margin-inline:auto">
   <h2 id="login-tit">Acesso do administrador</h2>
   <p class="mut" id="login-sub">Entre com seu login F e senha de administrador.</p>
-  <form id="f-login">
-    <label for="l-user">Login</label><input id="l-user" required placeholder="F0000000" maxlength="8" autocapitalize="characters" autocomplete="username">
-    <label for="l-pass">Senha</label><input id="l-pass" type="password" required autocomplete="current-password">
+  <form id="f-login" autocomplete="off">
+    <label for="l-user">Login</label><input id="l-user" required placeholder="F0000000" maxlength="8" autocapitalize="characters" autocomplete="off" data-lpignore="true" readonly class="sem-auto">
+    <label for="l-pass">Senha</label><input id="l-pass" type="password" required autocomplete="new-password" data-lpignore="true" readonly class="sem-auto">
 
     <p id="login-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit" id="b-login">Entrar</button></div>
