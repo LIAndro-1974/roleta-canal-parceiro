@@ -52,7 +52,7 @@ header h1{color:var(--ink);margin-bottom:14px}
 </style>
 <header><div class="wrap">
   <p class="serie">Canal Parceiro: <em>A Série</em></p>
-  <p class="temp"><b>Temporada 1 · A Largada</b> · 02/01 a 31/03/2027 · BB Consórcios</p>
+  <p class="temp"><b>Temporada 1 · A Largada</b><span class="temp-extra"> · 02/01 a 31/03/2027 · BB Consórcios</span></p>
   <h1>Vendeu? Responda, gire e ganhe.</h1>
   <ul class="chips">
     <li><b>1 venda da semana</b> = 1 giro</li>
@@ -209,9 +209,10 @@ header h1{color:var(--ink);margin-bottom:14px}
 .roda-info .serie,.roda-info .temp{display:none}
 button.girar{font-size:20px;padding:14px 36px;box-shadow:0 6px 18px #ffd40055}
 body.modo-roleta header h1,body.modo-roleta header .chips,body.modo-roleta header nav{display:none}
-body.modo-roleta header .wrap{padding-bottom:8px;padding-top:12px}
-body.modo-roleta header .serie{font-size:26px}
-body.modo-roleta header .temp{margin-bottom:0;font-size:14px}
+body.modo-roleta header .wrap{padding-bottom:8px;padding-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+body.modo-roleta header .serie{font-size:22px;margin:0}
+body.modo-roleta header .temp{margin:0;font-size:14px}
+body.modo-roleta header .temp-extra{display:none}
 body.modo-roleta main.wrap{padding-top:8px}
 body.modo-roleta #v-roda{padding:12px}
 @media(min-width:900px){
@@ -219,6 +220,8 @@ body.modo-roleta #v-roda{padding:12px}
   .roda-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:28px;text-align:left;min-height:calc(100vh - 80px)}
   .roda-grid .roda-palco{order:0}
   .roda-info .serie,.roda-info .temp{display:block}
+  .roda-info .serie{font-size:clamp(28px,3vw,40px);white-space:nowrap;margin-bottom:6px}
+  .roda-info .temp{font-size:16px;margin-bottom:18px}
   .roda-info .res{text-align:left}
   .wheelbox{width:min(46vw,580px,calc(100vh - 170px))}
 }
@@ -244,7 +247,6 @@ body.modo-roleta #v-roda{padding:12px}
     <p class="mut small" id="roda-prop"></p>
     <p class="res" id="res" aria-live="polite"></p>
     <p class="mut" id="res-txt"></p>
-    <p class="mut small">O resultado é sorteado no servidor da campanha, com as chances do regulamento.</p>
   </div>
   <div class="roda-palco">
     <div class="wheelbox" id="wbox"><div class="pin" id="pin"></div><svg id="wheel" viewBox="0 0 200 200" role="img" aria-label="Roleta de prêmios"></svg><svg id="bola" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="gb" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9bdc7"/></radialGradient></defs><circle id="ball" cx="100" cy="6" r="4.4" fill="url(#gb)" stroke="#0006" stroke-width=".5"/></svg></div>
