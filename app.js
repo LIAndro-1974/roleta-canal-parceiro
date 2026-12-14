@@ -26,7 +26,7 @@ const PREMIOS = [
  {id:'l500',label:'500 pontos Livelo'},{id:'brinde',label:'Brinde BB Consórcios'},{id:'l1000',label:'1.000 pontos Livelo'},
  {id:'again',label:'Gire de novo!'},{id:'l3000',label:'3.000 pontos Livelo'},{id:'cel',label:'1 celular'}];
 const SEGS = ['l500','brinde','l1000','again','l500','l3000','brinde','l1000','l500','again','brinde','l1000','cel','l500','l3000','brinde','l1000','again','l500','brinde','l3000','l1000','l500','again'];
-const ROT = {l500:'500 LIVELO',brinde:'BRINDE BB',l1000:'1.000 LIVELO',again:'GIRE +1',l3000:'3.000 LIVELO',cel:'CELULAR'};
+const ROT = {l500:'500 LIVELO',brinde:'BRINDE BBC',l1000:'1.000 LIVELO',again:'GIRE +1',l3000:'3.000 LIVELO',cel:'CELULAR'};
 const STATUS = ['Aguardando validação','Validada – a entregar','Entregue','Recusada'];
 const FOTO_ST = ['Em análise','Aprovada para o cartaz','Recusada: envie outra foto'];
 const SELOS = [[4,'Estrela da Série'],[3,'Protagonista'],[2,'Em Cena'],[1,'Estreia']];
