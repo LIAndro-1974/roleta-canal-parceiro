@@ -16,7 +16,7 @@ const semana = t => { const x = new Date(t); x.setHours(0,0,0,0); x.setDate(x.ge
 const mes = t => { const x = new Date(t); return x.getFullYear() + '-' + pad(x.getMonth()+1); };
 const mesSemana = t => mes(semana(t) + 3*DIA);
 const views = ['v-entrar','v-recuperar','v-cad','v-home','v-quiz','v-roda','v-fim','v-login','v-admin'];
-const show = v => { views.forEach(x => $(x).classList.toggle('hide', x !== v)); $('status').classList.add('hide'); window.scrollTo(0,0); };
+const show = v => { document.body.classList.toggle('modo-roleta', v === 'v-roda'); views.forEach(x => $(x).classList.toggle('hide', x !== v)); $('status').classList.add('hide'); window.scrollTo(0,0); };
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).classList.toggle('hide', !t); $(el).classList.toggle('okmsg', !!ok); };
 const reChaveP = /^P\d{7}$/, reLogin = /^F\d{7}$/, reSenha = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{8,}$/;
 const DOM = CFG.EMAIL_DOMINIO || 'roleta-canalparceiro.com.br';
@@ -161,7 +161,7 @@ function mostraQuiz(questoes) {
   $('quiz-prop').textContent = atual.bonus ? 'Giro bônus da Constância · ' + nomeMes(atual.bonus) : 'Proposta ' + atual.num + ' · venda em ' + ddmm(isoLocal(atual.dataVenda)) + ' · ' + atual.seg + ' · ' + brl(atual.val);
   show('v-quiz');
 }
-function abreRoleta() { $('roda-prop').textContent = atual.bonus ? 'Giro bônus da Constância' : 'Proposta ' + atual.num;
+function abreRoleta() { $('roda-temp').textContent = temp.nome; $('roda-prop').textContent = atual.bonus ? 'Giro bônus da Constância' : 'Proposta ' + atual.num;
   $('res').textContent = ''; $('res-txt').textContent = ''; $('b-girar').classList.remove('hide'); $('b-girar').disabled = false; desenha(); show('v-roda'); }
 $('qs').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || quizFase !== 'responder') return; const q = +b.dataset.q; respostas[q] = +b.dataset.o;
   document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x => x.classList.toggle('sel', x === b)); });

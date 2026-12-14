@@ -203,7 +203,25 @@ header h1{color:var(--ink);margin-bottom:14px}
 
 <!-- ROLETA -->
 <style>
-.wheelbox{position:relative;width:min(90vw,460px);aspect-ratio:1;margin:12px auto}
+.wheelbox{position:relative;width:min(88vw,500px);aspect-ratio:1;margin:8px auto 0}
+.roda-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;text-align:center}
+.roda-grid .roda-palco{order:-1}
+.roda-info .serie,.roda-info .temp{display:none}
+button.girar{font-size:20px;padding:14px 36px;box-shadow:0 6px 18px #ffd40055}
+body.modo-roleta header h1,body.modo-roleta header .chips,body.modo-roleta header nav{display:none}
+body.modo-roleta header .wrap{padding-bottom:8px;padding-top:12px}
+body.modo-roleta header .serie{font-size:26px}
+body.modo-roleta header .temp{margin-bottom:0;font-size:14px}
+body.modo-roleta main.wrap{padding-top:8px}
+body.modo-roleta #v-roda{padding:12px}
+@media(min-width:900px){
+  body.modo-roleta header{display:none}
+  .roda-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:28px;text-align:left;min-height:calc(100vh - 80px)}
+  .roda-grid .roda-palco{order:0}
+  .roda-info .serie,.roda-info .temp{display:block}
+  .roda-info .res{text-align:left}
+  .wheelbox{width:min(46vw,580px,calc(100vh - 170px))}
+}
 #wheel{width:100%;height:100%;will-change:transform}
 .pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);transform-origin:50% 0;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #d4af37;filter:drop-shadow(0 3px 3px #000a);z-index:3}
 #bola{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
@@ -218,14 +236,20 @@ header h1{color:var(--ink);margin-bottom:14px}
 .conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:cai linear forwards}
 @keyframes cai{to{transform:translateY(105vh) rotate(720deg)}}
 </style>
-<section id="v-roda" class="card hide" style="text-align:center">
-  <h2>Hora de girar!</h2>
-  <p class="mut small" id="roda-prop"></p>
-  <div class="wheelbox" id="wbox"><div class="pin" id="pin"></div><svg id="wheel" viewBox="0 0 200 200" role="img" aria-label="Roleta de prêmios"></svg><svg id="bola" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="gb" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9bdc7"/></radialGradient></defs><circle id="ball" cx="100" cy="6" r="4.4" fill="url(#gb)" stroke="#0006" stroke-width=".5"/></svg></div>
-  <p class="res" id="res" aria-live="polite"></p>
-  <p class="mut" id="res-txt"></p>
-  <div class="row" style="justify-content:center"><button id="b-girar">Girar a roleta</button></div>
-  <p class="mut small">O resultado é sorteado no servidor da campanha, com as chances do regulamento.</p>
+<section id="v-roda" class="card hide roda-grid">
+  <div class="roda-info">
+    <p class="serie">Canal Parceiro: <em>A Série</em></p>
+    <p class="temp"><b id="roda-temp">Temporada 1 · A Largada</b> · BB Consórcios</p>
+    <h2>Hora de girar!</h2>
+    <p class="mut small" id="roda-prop"></p>
+    <p class="res" id="res" aria-live="polite"></p>
+    <p class="mut" id="res-txt"></p>
+    <p class="mut small">O resultado é sorteado no servidor da campanha, com as chances do regulamento.</p>
+  </div>
+  <div class="roda-palco">
+    <div class="wheelbox" id="wbox"><div class="pin" id="pin"></div><svg id="wheel" viewBox="0 0 200 200" role="img" aria-label="Roleta de prêmios"></svg><svg id="bola" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="gb" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9bdc7"/></radialGradient></defs><circle id="ball" cx="100" cy="6" r="4.4" fill="url(#gb)" stroke="#0006" stroke-width=".5"/></svg></div>
+    <div class="row" style="justify-content:center;margin-top:6px"><button id="b-girar" class="girar">Girar a roleta</button></div>
+  </div>
 </section>
 
 <!-- FIM -->
