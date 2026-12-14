@@ -66,6 +66,14 @@ function semanasTemp() { const a = isoLocal(temp.ini), b = isoLocal(temp.fim); i
 function estadoTemp(gv) { const ws = semanasTemp(), agora = Date.now(), at = new Set(gv.map(g => semana(g.t)));
   const feitas = ws.filter(w => at.has(w)).length, perdida = ws.find(w => w + 7*DIA <= agora && !at.has(w));
   return { ws, feitas, perdida, acabou: agora >= isoLocal(temp.fim) + DIA, comecou: agora >= isoLocal(temp.ini) }; }
+// episódio = semana da temporada (1, 2, 3...); 0 = fora da temporada
+function episodio() { const a = isoLocal(temp.ini), b = isoLocal(temp.fim), hoje = Date.now(); if (hoje < a || hoje >= b + DIA) return 0;
+  // se a temporada começa no meio da semana, esses dias entram no Episódio 1 junto com a semana seguinte (ex.: 02/01 a 10/01)
+  const base = semana(a) === a ? a : semana(a) + 7*DIA;
+  return hoje < base ? 1 : Math.floor((semana(hoje) - base) / (7*DIA) + 0.5) + 1; }
+const tituloTemp = () => { const e = episodio(); return temp.nome + (e ? ' · Episódio ' + e : ''); };
+function atualizaCabecalho() { $('hdr-temp').textContent = tituloTemp();
+  $('hdr-extra').textContent = ' · ' + ddmm(isoLocal(temp.ini)) + ' a ' + ddmm(isoLocal(temp.fim)) + '/' + temp.fim.slice(0,4) + ' · BB Consórcios'; }
 const chamar = () => (perfil?.apelido || '').trim() || (perfil?.nome || '').split(' ')[0] || 'Vendedor';
 const girosSemana = () => painel?.giros_semana || 0;
 
@@ -161,7 +169,7 @@ function mostraQuiz(questoes) {
   $('quiz-prop').textContent = atual.bonus ? 'Giro bônus da Constância · ' + nomeMes(atual.bonus) : 'Proposta ' + atual.num + ' · venda em ' + ddmm(isoLocal(atual.dataVenda)) + ' · ' + atual.seg + ' · ' + brl(atual.val);
   show('v-quiz');
 }
-function abreRoleta() { $('roda-temp').textContent = temp.nome; $('roda-prop').textContent = atual.bonus ? 'Giro bônus da Constância' : 'Proposta ' + atual.num;
+function abreRoleta() { $('roda-temp').textContent = tituloTemp(); $('roda-prop').textContent = atual.bonus ? 'Giro bônus da Constância' : 'Proposta ' + atual.num;
   $('res').textContent = ''; $('res-txt').textContent = ''; $('b-girar').classList.remove('hide'); $('b-girar').disabled = false; desenha(); show('v-roda'); }
 $('qs').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || quizFase !== 'responder') return; const q = +b.dataset.q; respostas[q] = +b.dataset.o;
   document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x => x.classList.toggle('sel', x === b)); });
@@ -203,7 +211,7 @@ $('f-entrar').addEventListener('submit', async e => { e.preventDefault();
   } catch (err) { msg('ent-err', erroTxt(err)); }
   $('b-entrar').disabled = false;
 });
-async function carregaPainel() { painel = await rpc('meu_painel'); perfil = painel.vendedor; if (painel.temporada) temp = painel.temporada; }
+async function carregaPainel() { painel = await rpc('meu_painel'); perfil = painel.vendedor; if (painel.temporada) temp = painel.temporada; atualizaCabecalho(); }
 async function entrouVendedor() { $('nsair').classList.remove('hide'); await carregaPainel(); perfil ? home() : preencheCad(); }
 $('f-cad').addEventListener('submit', async e => { e.preventDefault();
   try { await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value });
@@ -316,7 +324,7 @@ async function carregaAdm() {
   const q = async (t, sel, ord) => { let x = sb.from(t).select(sel || '*'); if (ord) x = x.order(ord, { ascending: false }); const { data, error } = await x.limit(10000); if (error) throw error; return data; };
   const [giros, vend, ocor, fotos, questoes, config, cel] = await Promise.all([q('giros', '*', 'criado_em'), q('vendedores'), q('ocorrencias', '*', 'em'), q('fotos'), q('questoes'), q('config'), q('celular_mes')]);
   A = { giros, vend: Object.fromEntries(vend.map(v => [v.id, v])), ocor, fotos, questoes, pesos: (config.find(c => c.chave === 'pesos') || {}).valor || {}, precos: (config.find(c => c.chave === 'precos') || {}).valor || null, celMes: cel.find(c => c.mes === mes(Date.now())) || null };
-  const t = config.find(c => c.chave === 'temporada'); if (t) temp = t.valor;
+  const t = config.find(c => c.chave === 'temporada'); if (t) temp = t.valor; atualizaCabecalho();
 }
 async function entraAdmin() { $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
 STATUS.forEach(s => $('flt').insertAdjacentHTML('beforeend', `<option>${esc(s)}</option>`));
