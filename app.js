@@ -16,7 +16,7 @@ const semana = t => { const x = new Date(t); x.setHours(0,0,0,0); x.setDate(x.ge
 const mes = t => { const x = new Date(t); return x.getFullYear() + '-' + pad(x.getMonth()+1); };
 const mesSemana = t => mes(semana(t) + 3*DIA);
 const views = ['v-entrar','v-recuperar','v-cad','v-home','v-quiz','v-roda','v-fim','v-login','v-admin'];
-const show = v => { document.body.classList.toggle('modo-roleta', v === 'v-roda'); views.forEach(x => $(x).classList.toggle('hide', x !== v)); $('status').classList.add('hide'); window.scrollTo(0,0); };
+const show = v => { document.body.classList.toggle('modo-roleta', v === 'v-roda'); views.forEach(x => $(x).classList.toggle('hide', x !== v)); $('status').classList.add('hide'); window.scrollTo(0,0); if (typeof renderTeaser === 'function') renderTeaser(); };
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).classList.toggle('hide', !t); $(el).classList.toggle('okmsg', !!ok); };
 const reChaveP = /^P\d{7}$/, reLogin = /^F\d{7}$/, reSenha = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{8,}$/;
 const DOM = CFG.EMAIL_DOMINIO || 'roleta-canalparceiro.com.br';
@@ -44,7 +44,7 @@ if (!window.supabase || !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || CFG.SUPAB
 // a sessão fica só nesta aba: ao fechar, o próximo acesso começa do zero (bom para aparelho compartilhado)
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { storage: window.sessionStorage, persistSession: true } });
 
-let painel = null, perfil = null, temp = {nome:'Temporada 1 · A Largada', ini:'2027-01-02', fim:'2027-03-31'};
+let campanha = { aberta: false }, painel = null, perfil = null, temp = {nome:'Temporada 1 · A Largada', ini:'2027-01-02', fim:'2027-03-31'};
 let atual = null, quizSet = [], respostas = [], quizFase = 'responder', rot = 0, girando = false, fim = false, ultimoPremio = null, papel = null, adm = null;
 
 async function rpc(nome, args) {
@@ -71,7 +71,7 @@ function episodio() { const a = isoLocal(temp.ini), b = isoLocal(temp.fim), hoje
   // se a temporada começa no meio da semana, esses dias entram no Episódio 1 junto com a semana seguinte (ex.: 02/01 a 10/01)
   const base = semana(a) === a ? a : semana(a) + 7*DIA;
   return hoje < base ? 1 : Math.floor((semana(hoje) - base) / (7*DIA) + 0.5) + 1; }
-const tituloTemp = () => { const e = episodio(); return temp.nome + (e ? ' · Episódio ' + e : ''); };
+const tituloTemp = () => { if (!campanha.aberta) return temp.nome + ' · Estreia em ' + ddmm(isoLocal(temp.ini)); const e = episodio(); return temp.nome + (e ? ' · Episódio ' + e : ''); };
 function atualizaCabecalho() { $('hdr-temp').textContent = tituloTemp();
   $('hdr-extra').textContent = ' · ' + ddmm(isoLocal(temp.ini)) + ' a ' + ddmm(isoLocal(temp.fim)) + '/' + temp.fim.slice(0,4) + ' · BB Consórcios'; }
 const chamar = () => (perfil?.apelido || '').trim() || (perfil?.nome || '').split(' ')[0] || 'Vendedor';
@@ -211,7 +211,7 @@ $('f-entrar').addEventListener('submit', async e => { e.preventDefault();
   } catch (err) { msg('ent-err', erroTxt(err)); }
   $('b-entrar').disabled = false;
 });
-async function carregaPainel() { painel = await rpc('meu_painel'); perfil = painel.vendedor; if (painel.temporada) temp = painel.temporada; atualizaCabecalho(); }
+async function carregaPainel() { await carregaCampanha(); painel = await rpc('meu_painel'); perfil = painel.vendedor; if (painel.temporada) temp = painel.temporada; atualizaCabecalho(); }
 async function entrouVendedor() { $('nsair').classList.remove('hide'); await carregaPainel(); perfil ? home() : preencheCad(); }
 $('f-cad').addEventListener('submit', async e => { e.preventDefault();
   try { await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value });
@@ -283,13 +283,26 @@ function home() {
   const u = girosSemana();
   $('cota').innerHTML = Array.from({length:2}, (_, k) => `<i class="${k < u ? 'usado' : ''}"></i>`).join('') + `<span>${Math.max(0, 2 - u)} de 2 giros disponíveis nesta semana</span>`;
   const hj = hojeISO(); $('p-data').max = hj; if (!$('p-data').value) $('p-data').value = hj;
-  const antes = Date.now() < isoLocal(temp.ini), depois = Date.now() >= isoLocal(temp.fim) + DIA;
+  const antes = !campanha.aberta || Date.now() < isoLocal(temp.ini), depois = campanha.aberta && Date.now() >= isoLocal(temp.fim) + DIA;
   $('aviso-temp').textContent = antes ? `A ${temp.nome} estreia em ${ddmm(isoLocal(temp.ini))}. Até lá, deixe seu cadastro pronto: os giros começam na estreia.` : depois ? `A ${temp.nome} terminou em ${ddmm(isoLocal(temp.fim))}. Obrigado por participar!` : '';
   $('aviso-temp').classList.toggle('hide', !(antes || depois));
   constancia(); renderCartaz();
   const gs = painel.giros || [];
   $('meus').innerHTML = gs.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Proposta</th><th>Prêmio</th><th>Status</th></tr></thead><tbody>'
     + gs.map(g => `<tr><td>${esc(dt(g.criado_em))}</td><td>${esc(g.bonus_mes ? 'Giro bônus ' + nomeMes(g.bonus_mes) : g.proposta)}</td><td>${esc(g.premio)}</td><td>${esc(g.status)}</td></tr>`).join('') + '</tbody></table></div>' : 'Nenhum giro ainda.';
+}
+
+// ---------- vitrine e status da campanha ----------
+async function carregaCampanha() { try { const r = await rpc('status_campanha'); campanha = r; if (r.temporada) temp = r.temporada; } catch (e) {} atualizaCabecalho(); }
+function renderTeaser() {
+  const t = $('teaser'), fechada = !campanha.aberta;
+  t.classList.toggle('hide', !fechada || !['v-entrar','v-cad','v-home'].some(v => !$(v).classList.contains('hide')));
+  if (!fechada) return;
+  const dias = Math.ceil((isoLocal(temp.ini) - isoLocal(hojeISO())) / DIA);
+  t.innerHTML = `<span class="em">EM BREVE</span><h2>${esc(temp.nome)}</h2><b class="dias">${dias > 1 ? 'Faltam ' + dias + ' dias' : dias === 1 ? 'Estreia amanhã!' : 'Estreia em breve!'}</b>
+    <p class="mut" style="margin:4px 0 0">Estreia em ${ddmm(isoLocal(temp.ini))}. A cada venda da semana, você responde 3 perguntas e gira a roleta.</p>
+    <ul class="pr"><li>Pontos Livelo</li><li>Brindes BB Consórcios</li><li>Até 1 celular por mês</li></ul>
+    <p class="small mut" style="margin:6px 0 0">Já crie seu acesso e faça seu cadastro: na estreia, é só vender e girar.</p>`;
 }
 
 // ---------- recuperar senha ----------
@@ -326,7 +339,14 @@ async function carregaAdm() {
   A = { giros, vend: Object.fromEntries(vend.map(v => [v.id, v])), ocor, fotos, questoes, pesos: (config.find(c => c.chave === 'pesos') || {}).valor || {}, precos: (config.find(c => c.chave === 'precos') || {}).valor || null, celMes: cel.find(c => c.mes === mes(Date.now())) || null };
   const t = config.find(c => c.chave === 'temporada'); if (t) temp = t.valor; atualizaCabecalho();
 }
-async function entraAdmin() { $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
+function renderCamp() { const on = !!campanha.aberta;
+  $('camp-status').textContent = on ? 'ABERTA' : 'FECHADA'; $('camp-status').className = 'status-camp ' + (on ? 'on' : 'off');
+  $('camp-txt').textContent = on ? 'Os vendedores estão registrando propostas e girando a roleta.' : `Os vendedores veem a vitrine "Em breve" e podem criar acesso e cadastro, mas ainda não giram. Abra no dia da estreia (${ddmm(isoLocal(temp.ini))}).`;
+  $('b-camp').textContent = on ? 'Fechar campanha' : 'Abrir campanha'; delete $('b-camp').dataset.confirmar; $('camp-msg').textContent = ''; }
+$('b-camp').addEventListener('click', async () => { const b = $('b-camp'), abrir = !campanha.aberta;
+  if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = abrir ? 'Confirmar: ABRIR agora' : 'Confirmar: FECHAR agora'; $('camp-msg').textContent = abrir ? 'Os giros serão liberados para todos os vendedores.' : 'Os giros param na hora para todos os vendedores.'; return; }
+  b.disabled = true; try { await rpc('admin_campanha', { p_aberta: abrir }); await carregaCampanha(); renderCamp(); await carregaAdm(); renderAdm(); } catch (e) { $('camp-msg').textContent = erroTxt(e); } b.disabled = false; });
+async function entraAdmin() { await carregaCampanha(); renderCamp(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
 STATUS.forEach(s => $('flt').insertAdjacentHTML('beforeend', `<option>${esc(s)}</option>`));
 function renderAdm() {
   const V = id => A.vend[id] || {}, f = $('flt').value, rows = A.giros.filter(g => !f || g.status === f), cont = s => A.giros.filter(g => g.status === s).length;
@@ -439,7 +459,7 @@ $('na').addEventListener('click', () => { if (location.hash === '#admin') setTim
 $('nv').addEventListener('click', () => { if (location.hash === '#vendedor') { fim = false; setTimeout(rota, 0); } });
 
 (async () => {
-  desenha();
+  desenha(); await carregaCampanha();
   // cada acesso começa na tela inicial; quem já está logado nesta aba continua
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   const { data } = await sb.auth.getSession();

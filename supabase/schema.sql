@@ -554,3 +554,36 @@ end $$;
 revoke all on function public.recuperar_senha(text,text,text,text), public.admin_senha_provisoria(uuid) from public;
 grant execute on function public.recuperar_senha(text,text,text,text) to anon, authenticated;
 grant execute on function public.admin_senha_provisoria(uuid) to authenticated;
+
+-- ---------- abrir / fechar a campanha (só a administração) ----------
+insert into public.config(chave, valor) values ('campanha', '{"aberta": false}') on conflict (chave) do nothing;
+create or replace function public.campanha_aberta() returns boolean language sql stable security definer set search_path = public as
+$$ select coalesce((cfg('campanha')->>'aberta')::boolean, false) $$;
+create or replace function public.status_campanha() returns jsonb language sql stable security definer set search_path = public as
+$$ select jsonb_build_object('aberta', campanha_aberta(), 'temporada', temporada(), 'hoje', hoje()) $$;
+create or replace function public.admin_campanha(p_aberta boolean) returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then return jsonb_build_object('erro','Acesso negado.'); end if;
+  insert into config(chave, valor, atualizado_por) values ('campanha', jsonb_build_object('aberta', p_aberta), login_admin())
+  on conflict (chave) do update set valor = excluded.valor, atualizado_em = now(), atualizado_por = excluded.atualizado_por;
+  perform registra(case when p_aberta then 'Campanha ABERTA' else 'Campanha FECHADA' end, null, null, 'Pela administração');
+  return jsonb_build_object('ok', true, 'aberta', p_aberta);
+end $$;
+create or replace function public.trava_campanha() returns jsonb language sql stable security definer set search_path = public as
+$$ select case when campanha_aberta() then null
+  else jsonb_build_object('erro', format('A %s ainda não começou. Fique de olho: a estreia é em %s!', temporada()->>'nome', to_char((temporada()->>'ini')::date,'DD/MM'))) end $$;
+-- injeta a trava no início das funções de jogo
+do $$
+declare r record; def text;
+begin
+  for r in select p.oid from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('iniciar_proposta','iniciar_bonus','girar') loop
+    def := pg_get_functiondef(r.oid);
+    if position('trava_campanha()' in def) = 0 then
+      execute regexp_replace(def, E'\nbegin\n', E'\nbegin\n  if not campanha_aberta() then return trava_campanha(); end if;\n');
+    end if;
+  end loop;
+end $$;
+revoke all on function public.campanha_aberta(), public.trava_campanha(), public.admin_campanha(boolean), public.status_campanha() from public, anon, authenticated;
+grant execute on function public.status_campanha() to anon, authenticated;
+grant execute on function public.admin_campanha(boolean) to authenticated;

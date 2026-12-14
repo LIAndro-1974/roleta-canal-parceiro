@@ -67,6 +67,16 @@ header h1{color:var(--ink);margin-bottom:14px}
 <p id="status" class="mut">Carregando…</p>
 
 <!-- ENTRAR (VENDEDOR) -->
+<style>
+.teaser{max-width:520px;margin:0 auto 16px;border:2px solid #d4af37;border-radius:16px;padding:18px 20px;background:linear-gradient(135deg,#1a0f06,#3a0d14);text-align:center}
+.teaser .em{color:#d4af37;font-weight:900;letter-spacing:.06em;font-size:14px}
+.teaser h2{margin:6px 0 4px}.teaser b.dias{color:var(--acc);font-size:30px;font-weight:900;display:block}
+.teaser .pr{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.teaser .pr li{background:#0b1640;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+.status-camp{display:inline-block;font-weight:900;border-radius:8px;padding:4px 12px}
+.status-camp.on{background:var(--ok);color:#06281c}.status-camp.off{background:var(--bad);color:#2a0710}
+</style>
+<div id="teaser" class="teaser hide"></div>
 <section id="v-entrar" class="card hide" style="max-width:520px;margin-inline:auto">
   <h2 id="ent-tit">Entre para jogar</h2>
   <p class="mut" id="ent-sub">Use sua chave P e sua senha.</p>
@@ -302,6 +312,12 @@ td select{padding:6px;font-size:14px;min-width:160px}
 </style>
 <section id="v-admin" class="hide">
   <div class="row" style="justify-content:space-between"><p class="mut" id="adm-quem"></p><button class="ghost" id="b-sair">Sair</button></div>
+  <div class="card">
+    <h2>Campanha</h2>
+    <p>Situação: <span id="camp-status" class="status-camp off">FECHADA</span></p>
+    <p class="mut" id="camp-txt"></p>
+    <div class="row"><button id="b-camp">Abrir campanha</button><span id="camp-msg" class="mut small"></span></div>
+  </div>
   <div class="card">
     <h2>Relatório de giros e prêmios</h2>
     <div class="kpis" id="kpis"></div>
