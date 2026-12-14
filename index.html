@@ -77,6 +77,24 @@ header h1{color:var(--ink);margin-bottom:14px}
     <p class="mut small">Senha com pelo menos 8 caracteres, com letras e números.</p>
     <p id="ent-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit" id="b-entrar">Entrar</button><button type="button" class="ghost" id="b-primeiro">Primeiro acesso</button></div>
+    <p style="margin:14px 0 0"><a href="#" id="l-esqueci" style="color:var(--acc);font-weight:700">Esqueci minha senha</a></p>
+  </form>
+</section>
+
+<!-- RECUPERAR SENHA -->
+<section id="v-recuperar" class="card hide" style="max-width:520px;margin-inline:auto">
+  <h2>Recuperar senha</h2>
+  <p class="mut">Confirme seus dados do cadastro e crie uma senha nova.</p>
+  <form id="f-rec">
+    <label for="r-chave">Chave P</label><input id="r-chave" required placeholder="P0000000" maxlength="8" autocapitalize="characters" autocomplete="username">
+    <label for="r-cpf">CPF</label><input id="r-cpf" required inputmode="numeric" placeholder="000.000.000-00">
+    <label for="r-cel">4 últimos dígitos do celular cadastrado</label><input id="r-cel" required inputmode="numeric" maxlength="4" placeholder="0000">
+    <label for="r-senha">Nova senha</label><input id="r-senha" type="password" required autocomplete="new-password">
+    <label for="r-conf">Confirme a nova senha</label><input id="r-conf" type="password" required autocomplete="new-password">
+    <p class="mut small">Pelo menos 8 caracteres, com letras e números.</p>
+    <p id="rec-err" class="err hide"></p>
+    <div class="row" style="margin-top:12px"><button type="submit" id="b-rec">Salvar nova senha</button><button type="button" class="ghost" id="b-rec-voltar">Voltar</button></div>
+    <p class="mut small" style="margin-top:12px">Não lembra o celular cadastrado? Peça ao seu gestor do Canal Parceiro uma senha provisória.</p>
   </form>
 </section>
 
@@ -285,7 +303,7 @@ td select{padding:6px;font-size:14px;min-width:160px}
   <div class="card">
     <h2>Constância do mês</h2>
     <p class="mut" id="cons-adm-sub"></p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com giro</th><th>Selo</th><th>Giro bônus</th></tr></thead><tbody id="tb3"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com giro</th><th>Selo</th><th>Giro bônus</th><th>Acesso</th></tr></thead><tbody id="tb3"></tbody></table></div>
   </div>
   <div class="card">
     <h2>Ocorrências</h2>

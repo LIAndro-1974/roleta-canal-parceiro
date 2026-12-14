@@ -516,3 +516,41 @@ alter function public.mes_semana(date) set search_path = public;
 alter function public.dia_local(timestamptz) set search_path = public;
 alter function public.cpf_ok(text) set search_path = public;
 alter default privileges in schema public revoke execute on functions from authenticated, anon, public;
+
+-- ---------- recuperação de senha ----------
+-- o próprio vendedor recupera a senha: chave P + CPF + 4 últimos dígitos do celular cadastrado
+create or replace function public.recuperar_senha(p_chave text, p_cpf text, p_cel4 text, p_nova text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare v_chave text := upper(trim(coalesce(p_chave,''))); v_cpf text := regexp_replace(coalesce(p_cpf,''), '\D', '', 'g'); vd record;
+begin
+  if v_chave !~ '^P[0-9]{7}$' then return jsonb_build_object('erro','Chave P inválida: use P seguido de 7 números.'); end if;
+  if coalesce(p_nova,'') !~ '^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8,}$' then
+    return jsonb_build_object('erro','A nova senha precisa ter pelo menos 8 caracteres, com letras e números, sem símbolos.'); end if;
+  if (select count(*) from ocorrencias where tipo = 'Recuperação de senha recusada' and proposta = v_chave and em > now() - interval '1 hour') >= 5 then
+    return jsonb_build_object('erro','Muitas tentativas. Aguarde 1 hora ou peça ajuda ao seu gestor do Canal Parceiro.'); end if;
+  select * into vd from vendedores where chave_p = v_chave and cpf = v_cpf
+    and right(regexp_replace(celular, '\D', '', 'g'), 4) = regexp_replace(coalesce(p_cel4,''), '\D', '', 'g');
+  if not found then
+    insert into ocorrencias(tipo, quem, proposta, detalhe) values ('Recuperação de senha recusada', v_chave, v_chave, 'Dados não conferem');
+    return jsonb_build_object('erro','Os dados não conferem com o cadastro. Confira ou peça ajuda ao seu gestor do Canal Parceiro.');
+  end if;
+  update auth.users set encrypted_password = crypt(p_nova, gen_salt('bf')), updated_at = now() where id = vd.id;
+  perform registra('Senha redefinida pelo vendedor', vd.id, null, 'Recuperação pelo app');
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- a administração gera uma senha provisória para o vendedor
+create or replace function public.admin_senha_provisoria(p_vendedor uuid)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare s text := 'Roleta' || lpad((floor(random()*10000))::int::text, 4, '0');
+begin
+  if not is_admin() then return jsonb_build_object('erro','Acesso negado.'); end if;
+  if not exists (select 1 from vendedores where id = p_vendedor) then return jsonb_build_object('erro','Vendedor não encontrado.'); end if;
+  update auth.users set encrypted_password = crypt(s, gen_salt('bf')), updated_at = now() where id = p_vendedor;
+  perform registra('Senha provisória gerada', p_vendedor, null, 'Gerada pela administração');
+  return jsonb_build_object('senha', s);
+end $$;
+
+revoke all on function public.recuperar_senha(text,text,text,text), public.admin_senha_provisoria(uuid) from public;
+grant execute on function public.recuperar_senha(text,text,text,text) to anon, authenticated;
+grant execute on function public.admin_senha_provisoria(uuid) to authenticated;

@@ -15,7 +15,7 @@ const ddmm = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d
 const semana = t => { const x = new Date(t); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x.getTime(); };
 const mes = t => { const x = new Date(t); return x.getFullYear() + '-' + pad(x.getMonth()+1); };
 const mesSemana = t => mes(semana(t) + 3*DIA);
-const views = ['v-entrar','v-cad','v-home','v-quiz','v-roda','v-fim','v-login','v-admin'];
+const views = ['v-entrar','v-recuperar','v-cad','v-home','v-quiz','v-roda','v-fim','v-login','v-admin'];
 const show = v => { views.forEach(x => $(x).classList.toggle('hide', x !== v)); $('status').classList.add('hide'); window.scrollTo(0,0); };
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).classList.toggle('hide', !t); $(el).classList.toggle('okmsg', !!ok); };
 const reChaveP = /^P\d{7}$/, reLogin = /^F\d{7}$/, reSenha = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{8,}$/;
@@ -284,6 +284,20 @@ function home() {
     + gs.map(g => `<tr><td>${esc(dt(g.criado_em))}</td><td>${esc(g.bonus_mes ? 'Giro bônus ' + nomeMes(g.bonus_mes) : g.proposta)}</td><td>${esc(g.premio)}</td><td>${esc(g.status)}</td></tr>`).join('') + '</tbody></table></div>' : 'Nenhum giro ainda.';
 }
 
+// ---------- recuperar senha ----------
+$('l-esqueci').addEventListener('click', e => { e.preventDefault(); $('f-rec').reset(); msg('rec-err', ''); $('r-chave').value = $('e-chave').value; show('v-recuperar'); });
+$('b-rec-voltar').addEventListener('click', () => telaEntrar(false));
+$('f-rec').addEventListener('submit', async e => { e.preventDefault();
+  const chave = $('r-chave').value.trim().toUpperCase(), senha = $('r-senha').value;
+  if (!reChaveP.test(chave)) return msg('rec-err', 'Chave P inválida: use P seguido de 7 números.');
+  if (!reSenha.test(senha)) return msg('rec-err', 'A senha precisa ter pelo menos 8 caracteres, com letras e números, sem símbolos.');
+  if (senha !== $('r-conf').value) return msg('rec-err', 'As senhas não conferem.');
+  $('b-rec').disabled = true;
+  try { await rpc('recuperar_senha', { p_chave: chave, p_cpf: $('r-cpf').value, p_cel4: $('r-cel').value, p_nova: senha });
+    telaEntrar(false); $('e-chave').value = chave; msg('ent-err', 'Senha alterada! Entre com a nova senha.', true);
+  } catch (err) { msg('rec-err', erroTxt(err)); }
+  $('b-rec').disabled = false; });
+
 // ---------- administração ----------
 $('f-login').addEventListener('submit', async e => { e.preventDefault();
   const login = $('l-user').value.trim().toUpperCase(), senha = $('l-pass').value;
@@ -322,7 +336,7 @@ function renderAdm() {
   A.giros.filter(g => !g.bonus_mes && g.status !== 'Recusada').forEach(g => (porV[g.vendedor] = porV[g.vendedor] || []).push({ t: isoLocal(dt0(g.criado_em)) }));
   $('cons-adm-sub').textContent = `${nomeMes(k)}: ${ws.length} semanas (a semana conta no mês em que cai a quinta-feira). Quem girar em todas ganha 1 giro bônus no fim do mês.`;
   $('tb3').innerHTML = Object.keys(A.vend).length ? Object.values(A.vend).map(v => { const gv = porV[v.id] || [], at = new Set(gv.map(x => semana(x.t))), n = ws.filter(w => at.has(w)).length, sq = sequencia(gv, Date.now()), usados = A.giros.filter(g => g.vendedor === v.id && g.bonus_mes).map(g => nomeMes(g.bonus_mes));
-    return `<tr><td>${esc(v.nome)}${v.apelido ? ` <span class="mut">(${esc(v.apelido)})</span>` : ''}</td><td>${esc(v.chave_p)}</td><td>${n} de ${ws.length}</td><td>${esc(selo(sq) || '—')}</td><td>${usados.length ? `<span class="mut small">Usado: ${esc(usados.join(', '))}</span>` : '—'}</td></tr>`; }).join('') : '<tr><td colspan="5" class="mut">Nenhum vendedor cadastrado ainda.</td></tr>';
+    return `<tr><td>${esc(v.nome)}${v.apelido ? ` <span class="mut">(${esc(v.apelido)})</span>` : ''}</td><td>${esc(v.chave_p)}</td><td>${n} de ${ws.length}</td><td>${esc(selo(sq) || '—')}</td><td>${usados.length ? `<span class="mut small">Usado: ${esc(usados.join(', '))}</span>` : '—'}</td><td><button type="button" class="ghost" data-senha="${esc(v.id)}" data-nome="${esc(v.chave_p + ' ' + (v.nome || ''))}">Senha provisória</button><div class="okmsg small" data-senha-out="${esc(v.id)}"></div></td></tr>`; }).join('') : '<tr><td colspan="6" class="mut">Nenhum vendedor cadastrado ainda.</td></tr>';
   // cartaz
   $('t-nome').value = temp.nome; $('t-ini').value = temp.ini; $('t-fim').value = temp.fim;
   $('temp-info').textContent = `${semanasTemp().length} semanas na temporada (${ddmm(isoLocal(temp.ini))} a ${ddmm(isoLocal(temp.fim))}).`;
@@ -341,6 +355,12 @@ function renderAdm() {
 }
 const dt0 = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
 $('flt').addEventListener('change', renderAdm);
+$('tb3').addEventListener('click', async e => { const b = e.target.closest('button[data-senha]'); if (!b) return;
+  const out = document.querySelector(`[data-senha-out="${CSS.escape(b.dataset.senha)}"]`);
+  if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = 'Confirmar troca'; out.textContent = 'A senha atual do vendedor deixa de valer.'; return; }
+  b.disabled = true;
+  try { const r = await rpc('admin_senha_provisoria', { p_vendedor: b.dataset.senha }); out.textContent = `Nova senha de ${b.dataset.nome}: ${r.senha}. Passe ao vendedor por telefone ou WhatsApp.`; b.textContent = 'Senha gerada'; }
+  catch (err) { out.textContent = erroTxt(err); b.disabled = false; } });
 $('tb').addEventListener('change', async e => { const s = e.target.closest('select[data-g]'); if (!s) return; try { await rpc('admin_status', { p_giro: s.dataset.g, p_status: s.value }); await carregaAdm(); renderAdm(); } catch (err) { $('csv-msg').textContent = erroTxt(err); } });
 $('tb4').addEventListener('change', async e => { const s = e.target.closest('select[data-f]'); if (!s) return; try { await rpc('admin_foto', { p_vendedor: s.dataset.f, p_status: s.value }); await carregaAdm(); renderAdm(); } catch (err) {} });
 $('tb4').addEventListener('click', async e => { const b = e.target.closest('button[data-ver]'); if (!b) return; const { data } = await sb.storage.from('cartaz').createSignedUrl(b.dataset.ver, 600); if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener'); });
