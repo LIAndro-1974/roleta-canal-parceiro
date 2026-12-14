@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roleta do Canal Parceiro</title>
+<meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e ajustar as chances da roleta. Visual de pôster de série, azul-marinho com amarelo.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1640;--card:#13215a;--line:#2a3a7a;--ink:#f4f6ff;--mut:#aab4dd;--acc:#ffd400;--ok:#3ddc97;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(22px,4.2vw,36px)}h2{font-size:clamp(22px,3.5vw,30px)}h3{font-size:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b1640;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--acc);color:#0b1640;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut)}.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px}
+.hide{display:none!important}
+.err{color:var(--bad);font-weight:600;margin-top:8px}
+.okmsg{color:var(--ok)!important}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;background:var(--acc);color:#0b1640;font-weight:900;border-radius:6px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,#060d2a,var(--bg));border-bottom:1px solid var(--line)}
+header .wrap{padding-bottom:20px}
+nav a{color:var(--mut);font-weight:600;text-decoration:none;margin-right:16px}
+nav a.on{color:var(--acc)}
+.serie{font-size:clamp(34px,6.5vw,60px);font-weight:900;line-height:1;margin:6px 0 4px;letter-spacing:-.01em}
+.serie em{font-style:normal;color:var(--acc)}
+.temp{font-size:clamp(17px,2.4vw,21px);font-weight:800;color:var(--mut);margin:0 0 16px}
+.temp b{color:var(--ink)}
+header h1{color:var(--ink);margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);background:#0f1c4e;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
+.chips li b{color:var(--acc)}
+</style>
+<header><div class="wrap">
+  <p class="serie">Canal Parceiro: <em>A Série</em></p>
+  <p class="temp"><b>Temporada 1 · A Largada</b> · 02/01 a 31/03/2027 · BB Consórcios</p>
+  <h1>Vendeu? Responda, gire e ganhe.</h1>
+  <ul class="chips">
+    <li><b>1 venda da semana</b> = 1 giro</li>
+    <li>Quiz de <b>3 perguntas</b></li>
+    <li>Até <b>2 giros</b> por semana</li>
+    <li><b>Constância</b>: selos e giro bônus</li>
+  </ul>
+  <nav id="nav"><a href="#vendedor" id="nv">Vendedor</a><a href="#admin" id="na">Administração</a><a href="#sair" id="nsair" class="hide">Sair</a></nav>
+</div></header>
+
+<main class="wrap">
+<p id="status" class="mut">Carregando…</p>
+
+<!-- ENTRAR (VENDEDOR) -->
+<section id="v-entrar" class="card hide" style="max-width:520px;margin-inline:auto">
+  <h2 id="ent-tit">Entre para jogar</h2>
+  <p class="mut" id="ent-sub">Use sua chave P e sua senha.</p>
+  <form id="f-entrar">
+    <label for="e-chave">Chave P</label><input id="e-chave" required placeholder="P0000000" maxlength="8" autocapitalize="characters" autocomplete="username">
+    <label for="e-senha">Senha</label><input id="e-senha" type="password" required autocomplete="current-password">
+    <div id="e-conf-box" class="hide"><label for="e-conf">Confirme a senha</label><input id="e-conf" type="password" autocomplete="new-password"></div>
+    <p class="mut small">Senha com pelo menos 8 caracteres, com letras e números.</p>
+    <p id="ent-err" class="err hide"></p>
+    <div class="row" style="margin-top:12px"><button type="submit" id="b-entrar">Entrar</button><button type="button" class="ghost" id="b-primeiro">Primeiro acesso</button></div>
+  </form>
+</section>
+
+<!-- CADASTRO -->
+<section id="v-cad" class="card hide">
+  <h2 id="cad-tit">Faça seu cadastro</h2>
+  <p class="mut">Uma vez só. Os dados servem para identificar você e auditar a entrega dos prêmios.</p>
+  <form id="f-cad">
+    <div class="grid2">
+      <div><label for="c-nome">Nome completo</label><input id="c-nome" required autocomplete="name"></div>
+      <div><label for="c-apelido">Apelido <span class="mut small">(opcional: como quer ser chamado)</span></label><input id="c-apelido" maxlength="20" autocomplete="nickname"></div>
+      <div><label for="c-cpf">CPF</label><input id="c-cpf" required inputmode="numeric" placeholder="000.000.000-00"></div>
+      <div><label for="c-cel">Celular (WhatsApp)</label><input id="c-cel" required inputmode="tel" placeholder="(61) 90000-0000"></div>
+      <div><label for="c-email">E-mail</label><input id="c-email" type="email" required autocomplete="email"></div>
+      <div><label for="c-parc">Empresa parceira</label><input id="c-parc" required></div>
+    </div>
+    <label class="row" style="font-weight:400"><input id="c-ok" type="checkbox" required style="width:auto"> Li e aceito o regulamento e autorizo o uso dos meus dados para gestão e auditoria da campanha (LGPD).</label>
+    <p id="cad-err" class="err hide"></p>
+    <div class="row" style="margin-top:12px"><button type="submit">Salvar cadastro</button></div>
+  </form>
+</section>
+
+<!-- HOME VENDEDOR -->
+<style>
+.cota{display:flex;gap:8px;align-items:center;font-weight:800}
+.cota i{width:28px;height:28px;border-radius:50%;border:2px solid var(--acc);display:inline-block}
+.cota i.usado{background:var(--acc)}
+</style>
+<section id="v-home" class="hide">
+  <div class="card">
+    <h2 id="ola">Nova proposta vendida</h2>
+    <div class="cota" id="cota"></div>
+    <p id="aviso-temp" class="hide" style="background:var(--acc);color:#0b1640;font-weight:800;padding:10px 14px;border-radius:10px"></p>
+    <p class="mut">Informe a proposta que você registrou no Portal Parceiro ou via API.</p>
+    <form id="f-prop">
+      <div class="grid2">
+        <div><label for="p-num">Número da proposta</label><input id="p-num" required inputmode="numeric"></div>
+        <div><label for="p-seg">Segmento</label><select id="p-seg"><option>Imóveis</option><option>Automóveis</option><option>Motos</option><option>Pesados</option><option>Serviços</option><option>Outros bens móveis</option></select></div>
+        <div><label for="p-val">Valor do crédito (R$)</label><input id="p-val" required inputmode="decimal" placeholder="80000"></div>
+        <div><label for="p-data">Data da venda</label><input id="p-data" type="date" required></div>
+      </div>
+      <p class="mut small">Só valem vendas feitas nesta semana (segunda a domingo). A data é conferida na base antes da entrega do prêmio.</p>
+      <p id="prop-err" class="err hide"></p>
+      <div class="row" style="margin-top:12px"><button type="submit">Ir para o quiz</button></div>
+    </form>
+  </div>
+  <style>
+  .selo{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#0b1640;font-weight:900;border-radius:12px;padding:8px 14px;font-size:18px}
+  .selo small{font-weight:700;font-size:13px}
+  .sems{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .sem{flex:1 1 90px;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:14px}
+  .sem b{display:block;font-size:22px}
+  .sem.on{border-color:var(--ok);background:#0f3a35}.sem.on b{color:var(--ok)}
+  .sem.atual{box-shadow:inset 0 0 0 2px var(--acc)}
+  .bonus{margin-top:12px;padding:14px;border-radius:12px;border:2px dashed var(--acc)}
+  </style>
+  <div class="card">
+    <h2>Constância</h2>
+    <p class="mut">Gire em semanas seguidas para subir de selo. Girou em todas as semanas do mês? Ganha um giro bônus no fim do mês.</p>
+    <div id="cons"></div>
+  </div>
+  <style>
+  .cartaz-wrap{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:22px;align-items:start}
+  @media(max-width:640px){.cartaz-wrap{grid-template-columns:minmax(0,1fr)}.cartaz{max-width:300px;margin:0 auto}}
+  .cartaz{aspect-ratio:3/4;background:linear-gradient(180deg,#060d2a,#1a2a6e);border:3px solid #d4af37;border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 10px 30px #0008}
+  .cartaz .ct{font-weight:900;font-size:19px;line-height:1.05}.cartaz .ct em{font-style:normal;color:var(--acc)}
+  .cartaz .cs{font-size:12px;color:var(--mut);margin-top:2px}
+  .slot{flex:1;width:100%;margin:10px 0;border:2px dashed #d4af37;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#0b1640;padding:10px}
+  .slot.foto{border-style:solid;padding:0}
+  .slot img{width:100%;height:100%;object-fit:cover;display:block}
+  .reserva{color:#d4af37;font-weight:900;font-size:15px;line-height:1.2;text-transform:uppercase;letter-spacing:.04em}
+  .cartaz .cn{font-weight:800;font-size:16px}
+  .barra{height:12px;border-radius:99px;background:#0b1640;border:1px solid var(--line);overflow:hidden;margin:8px 0 4px}
+  .barra i{display:block;height:100%;background:var(--acc)}
+  .up{margin-top:12px;padding:14px;border:2px dashed var(--acc);border-radius:12px}
+  </style>
+  <div class="card">
+    <h2>Cartaz da Temporada</h2>
+    <p class="mut">Quem vender em todas as semanas da temporada ganha o direito de enviar uma foto para o cartaz oficial, publicado no Portal Parceiro.</p>
+    <div class="cartaz-wrap"><div class="cartaz" id="cartaz"></div><div id="cartaz-info"></div></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Meus prêmios</h2><button class="ghost" id="b-editar" type="button">Editar meu cadastro</button></div>
+    <div id="meus" class="mut">Nenhum giro ainda.</div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<style>
+.opt{display:block;width:100%;text-align:left;background:#0b1640;color:var(--ink);border:1px solid var(--line);border-radius:12px;margin:8px 0;font-weight:600}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.opt.ok{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok);background:#0f3a35}
+.opt.bad{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad);background:#3a1630}
+.opt:disabled{opacity:1;cursor:default}
+.q{margin-top:18px}
+.exp{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:#0b1640;border-left:4px solid var(--ok);font-size:15px}
+.exp.bad{border-left-color:var(--bad)}
+</style>
+<section id="v-quiz" class="card hide">
+  <h2>Quiz rápido: acerte 2 de 3 para girar</h2>
+  <p class="mut small" id="quiz-prop"></p>
+  <div id="qs"></div>
+  <p id="quiz-msg" class="err hide" aria-live="polite"></p>
+  <div class="row" style="margin-top:12px"><button id="b-quiz">Conferir respostas</button></div>
+</section>
+
+<!-- ROLETA -->
+<style>
+.wheelbox{position:relative;width:min(90vw,460px);aspect-ratio:1;margin:12px auto}
+#wheel{width:100%;height:100%;will-change:transform}
+.pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);transform-origin:50% 0;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #d4af37;filter:drop-shadow(0 3px 3px #000a);z-index:3}
+#bola{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.wheelbox.spin #wheel{filter:drop-shadow(0 0 22px #d4af3799)}
+.lamp{fill:#d4af3766}
+.wheelbox.spin .lamp:nth-child(odd){animation:pisca .18s steps(1) infinite}
+.wheelbox.spin .lamp:nth-child(even){animation:pisca .18s steps(1) infinite .09s}
+@keyframes pisca{50%{fill:#fff8c0}}
+.res{font-size:clamp(26px,5vw,40px);font-weight:900;color:var(--acc);text-align:center;min-height:1.2em}
+.res.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<section id="v-roda" class="card hide" style="text-align:center">
+  <h2>Hora de girar!</h2>
+  <p class="mut small" id="roda-prop"></p>
+  <div class="wheelbox" id="wbox"><div class="pin" id="pin"></div><svg id="wheel" viewBox="0 0 200 200" role="img" aria-label="Roleta de prêmios"></svg><svg id="bola" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="gb" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9bdc7"/></radialGradient></defs><circle id="ball" cx="100" cy="6" r="4.4" fill="url(#gb)" stroke="#0006" stroke-width=".5"/></svg></div>
+  <p class="res" id="res" aria-live="polite"></p>
+  <p class="mut" id="res-txt"></p>
+  <div class="row" style="justify-content:center"><button id="b-girar">Girar a roleta</button></div>
+  <p class="mut small">O resultado é sorteado no servidor da campanha, com as chances do regulamento.</p>
+</section>
+
+<!-- FIM -->
+<style>
+#v-fim{text-align:center;padding:36px 20px}
+#v-fim .big{font-size:clamp(30px,6vw,48px);font-weight:900;color:var(--acc);line-height:1.1;margin:8px 0 16px}
+#v-fim .evo{max-width:760px;margin:18px auto 0;text-align:left;background:#0b1640;border:1px solid var(--line);border-radius:14px;padding:16px}
+#v-fim .evo h3{margin:0 0 6px}
+#v-fim .evo .passo{margin:10px 0 0;padding-left:12px;border-left:4px solid var(--acc)}
+#v-fim .tchau{font-size:clamp(20px,3.4vw,26px);font-weight:800;max-width:30ch;margin:20px auto 8px;line-height:1.25}
+</style>
+<section id="v-fim" class="card hide">
+  <span class="tag">FIM DO EPISÓDIO</span>
+  <p class="mut">Seu prêmio nesta proposta</p>
+  <p class="big" id="fim-premio"></p>
+  <p class="mut" id="fim-regra" style="max-width:60ch;margin:0 auto"></p>
+  <p id="fim-selo" style="margin-top:18px"></p>
+  <div id="fim-evo" class="evo"></div>
+  <p class="tchau" id="fim-msg"></p>
+  <p class="mut" id="fim-prox"></p>
+  <div class="row" style="justify-content:center;margin-top:16px"><button id="b-inicio">Voltar ao início</button></div>
+</section>
+
+<!-- LOGIN ADMIN -->
+<section id="v-login" class="card hide" style="max-width:520px;margin-inline:auto">
+  <h2 id="login-tit">Acesso do administrador</h2>
+  <p class="mut" id="login-sub">Entre com seu login F e senha de administrador.</p>
+  <form id="f-login">
+    <label for="l-user">Login</label><input id="l-user" required placeholder="F0000000" maxlength="8" autocapitalize="characters" autocomplete="username">
+    <label for="l-pass">Senha</label><input id="l-pass" type="password" required autocomplete="current-password">
+
+    <p id="login-err" class="err hide"></p>
+    <div class="row" style="margin-top:12px"><button type="submit" id="b-login">Entrar</button></div>
+  </form>
+</section>
+
+<!-- ADMIN -->
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td select{padding:6px;font-size:14px;min-width:160px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.kpi b{display:block;font-size:30px;font-weight:900;color:var(--acc)}
+.qv{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.qv input{width:24px;height:24px;margin-top:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section id="v-admin" class="hide">
+  <div class="row" style="justify-content:space-between"><p class="mut" id="adm-quem"></p><button class="ghost" id="b-sair">Sair</button></div>
+  <div class="card">
+    <h2>Relatório de giros e prêmios</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="row" style="margin-top:14px">
+      <select id="flt" style="width:auto"><option value="">Todos os status</option></select>
+      <button class="ghost" id="b-csv">Copiar relatório (CSV)</button><button class="ghost" id="b-backup">Baixar backup completo</button><span id="csv-msg" class="mut small"></span>
+    </div>
+    <div class="scroll" style="margin-top:12px">
+      <table class="stack"><thead><tr><th>Giro</th><th>Vendedor</th><th>Chave P</th><th>CPF</th><th>Parceiro</th><th>Proposta</th><th>Venda</th><th>Segmento</th><th>Crédito</th><th>Quiz</th><th>Prêmio</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
+    </div>
+    <p class="mut small">Entregue o prêmio só depois de conferir a proposta na base e a 1ª parcela paga. O celular é pago com cota de consórcio de Outros Bens Móveis quitada e contemplada, sem custo para o ganhador, em até 60 dias da conquista.</p>
+  </div>
+  <div class="card">
+    <h2>Cartaz da Temporada</h2>
+    <p class="mut">Vendedores com venda em todas as semanas da temporada podem enviar uma foto depois que ela terminar. Aprove as fotos que vão para o cartaz publicado no Portal Parceiro.</p>
+    <div class="grid2">
+      <div><label for="t-nome">Temporada</label><input id="t-nome"></div>
+      <div><label for="t-ini">Início</label><input id="t-ini" type="date"></div>
+      <div><label for="t-fim">Fim</label><input id="t-fim" type="date"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="b-temp">Salvar temporada</button><span id="temp-msg" class="mut small"></span></div>
+    <p class="mut small" id="temp-info"></p>
+    <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com venda</th><th>Foto</th><th>Situação da foto</th></tr></thead><tbody id="tb4"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Constância do mês</h2>
+    <p class="mut" id="cons-adm-sub"></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com giro</th><th>Selo</th><th>Giro bônus</th></tr></thead><tbody id="tb3"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Ocorrências</h2>
+    <p class="mut">Propostas repetidas, propostas sem giro pelo limite semanal, quizzes reprovados, acessos e alterações da administração.</p>
+    <div class="row"><button class="ghost" id="b-csv2">Copiar ocorrências (CSV)</button><span id="csv2-msg" class="mut small"></span></div>
+    <div class="scroll" style="margin-top:12px">
+      <table class="stack"><thead><tr><th>Data</th><th>Tipo</th><th>Quem</th><th>Proposta</th><th>Detalhe</th></tr></thead><tbody id="tb2"></tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Banco de questões (PCA-10)</h2>
+    <p class="mut">Questões elaboradas a partir dos temas da certificação PCA-10 da ABAC: Lei 11.795/2008, regulação do Banco Central, prevenção à lavagem de dinheiro e relação de consumo. Só as questões marcadas como validadas entram no quiz, sorteadas 3 por vez. Valide pelo menos 3.</p>
+    <p id="qv-cont" class="mut small"></p>
+    <div id="qv"></div>
+    <div class="row" style="margin-top:12px"><button id="b-qv">Salvar validação</button><span id="qv-msg" class="mut small"></span></div>
+  </div>
+  <div class="card">
+    <h2>Chances da roleta</h2>
+    <p class="mut">Peso relativo de cada prêmio. O celular sai no máximo 1 vez por mês em toda a campanha; depois disso, deixa de sair até o mês seguinte.</p>
+    <p id="cel-mes" class="small"></p>
+    <div class="grid2" id="pesos"></div>
+    <div class="row" style="margin-top:12px"><button id="b-pesos">Salvar chances</button><span id="pesos-msg" class="mut small"></span></div>
+  </div>
+  <style>
+  .simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
+  .simres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:16px}
+  .simres div{background:#0b1640;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .simres b{display:block;font-size:24px;font-weight:900;color:var(--acc)}
+  </style>
+  <div class="card">
+    <h2>Simulador de custo da temporada</h2>
+    <p class="mut">Lance o preço de cada prêmio e o volume esperado. O custo usa as chances salvas da roleta, já considera o "Gire de novo" e o limite de 1 celular por mês.</p>
+    <div class="simg">
+      <div><label for="sim-ponto">Preço do ponto Livelo (R$)</label><input id="sim-ponto" type="number" min="0" step="0.01"></div>
+      <div><label for="sim-brinde">Preço do brinde (R$)</label><input id="sim-brinde" type="number" min="0" step="1"></div>
+      <div><label for="sim-cel">Preço do celular (R$)</label><input id="sim-cel" type="number" min="0" step="100"></div>
+      <div><label for="sim-vol">Propostas com giro por mês</label><input id="sim-vol" type="number" min="0" step="10"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="b-precos">Salvar preços</button><span id="sim-msg" class="mut small"></span></div>
+    <div class="simres" id="sim-res"></div>
+    <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Prêmio</th><th>Custo unitário</th><th>Chance final por proposta</th><th>A cada 1.000 propostas</th><th>Custo médio por proposta</th></tr></thead><tbody id="sim-tb"></tbody></table></div>
+    <p class="mut small" id="sim-real"></p>
+  </div>
+
+</section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+name: Backup diário do banco
+
+on:
+  schedule:
+    - cron: '0 6 * * *'     # todo dia às 03:00 (horário de Brasília)
+  workflow_dispatch:        # permite rodar na mão em Actions → Backup diário → Run workflow
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exportar banco (pg_dump) e criptografar
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}   # connection string do "Session pooler" (Project Settings → Database)
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}         # senha forte, guardada em cofre da equipe
+        run: |
+          set -euo pipefail
+          DATA=$(TZ=America/Sao_Paulo date +%Y-%m-%d_%H%M)
+          docker run --rm -e DBURL="$SUPABASE_DB_URL" postgres:17 \
+            sh -c 'pg_dump "$DBURL" --no-owner --no-privileges -n public -n auth -n storage' \
+            | gzip -9 \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_SENHA" \
+            > "roleta-backup-$DATA.sql.gz.gpg"
+          ls -lh roleta-backup-*.gpg
+      - name: Guardar backup (90 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: roleta-backup-${{ github.run_id }}
+          path: roleta-backup-*.sql.gz.gpg
+          retention-days: 90
