@@ -301,7 +301,7 @@ function renderTeaser() {
   const dias = Math.ceil((isoLocal(temp.ini) - isoLocal(hojeISO())) / DIA);
   t.innerHTML = `<span class="em">EM BREVE</span><h2>${esc(temp.nome)}</h2><b class="dias">${dias > 1 ? 'Faltam ' + dias + ' dias' : dias === 1 ? 'Estreia amanhã!' : 'Estreia em breve!'}</b>
     <p class="mut" style="margin:4px 0 0">Estreia em ${ddmm(isoLocal(temp.ini))}. A cada venda da semana, você responde 3 perguntas e gira a roleta.</p>
-    <ul class="pr"><li>Pontos Livelo</li><li>Brindes BB Consórcios</li><li>Até 1 celular por mês</li></ul>
+    <ul class="pr"><li>Pontos Livelo</li><li>Brindes BB Consórcios</li><li>01 Celular todo mês!</li></ul>
     <p class="small mut" style="margin:6px 0 0">${campanha.cadastro ? 'Já crie seu acesso e faça seu cadastro: na estreia, é só vender e girar.' : 'O acesso será liberado aqui. Fique de olho!'}</p>`;
 }
 
