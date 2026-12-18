@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parceiros: O Filme · Roleta (pré-estreia)</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Pré-estreia para o colegiado: responda o quiz e gire a roleta da campanha Parceiros: O Filme.">
+<meta property="og:title" content="Parceiros: O Filme · Gire a roleta">
+<meta property="og:description" content="Pré-estreia exclusiva para o colegiado. Responda o quiz e gire!">
+<meta property="og:image" content="https://liandro-1974.github.io/roleta-canal-parceiro/colegiado/preview.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1640;--card:#13215a;--line:#2a3a7a;--ink:#f4f6ff;--mut:#aab4dd;--acc:#ffd400;--ok:#3ddc97;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(22px,4.2vw,36px)}h2{font-size:clamp(22px,3.5vw,30px)}h3{font-size:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b1640;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--acc);color:#0b1640;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.mut{color:var(--mut)}.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px}
+.hide{display:none!important}
+.err{color:var(--bad);font-weight:600;margin-top:8px}
+.okmsg{color:var(--ok)!important}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.tag{display:inline-block;background:var(--acc);color:#0b1640;font-weight:900;border-radius:6px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){*:not(.conf):not(.res),*::before,*::after{transition:none!important}}
+header{background:linear-gradient(180deg,#060d2a,var(--bg));border-bottom:1px solid var(--line)}
+header .wrap{padding-bottom:20px}
+.serie{font-size:clamp(34px,6.5vw,60px);font-weight:900;line-height:1;margin:6px 0 4px;letter-spacing:-.01em}
+.serie em{font-style:normal;color:var(--acc)}
+.temp{font-size:clamp(17px,2.4vw,21px);font-weight:800;color:var(--mut);margin:0 0 16px}
+.temp b{color:var(--ink)}
+header h1{color:var(--ink);margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);background:#0f1c4e;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
+.chips li b{color:var(--acc)}
+.cota{display:flex;gap:8px;align-items:center;font-weight:800}
+.selo{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#0b1640;font-weight:900;border-radius:12px;padding:8px 14px;font-size:18px}
+.selo small{font-weight:700;font-size:13px}
+.sems{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.sem{flex:1 1 90px;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:14px}
+.sem b{display:block;font-size:22px}
+.sem.on{border-color:var(--ok);background:#0f3a35}.sem.on b{color:var(--ok)}
+.sem.atual{box-shadow:inset 0 0 0 2px var(--acc)}
+.opt{display:block;width:100%;text-align:left;background:#0b1640;color:var(--ink);border:1px solid var(--line);border-radius:12px;margin:8px 0;font-weight:600}
+.opt.sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.opt.ok{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok);background:#0f3a35}
+.opt.bad{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad);background:#3a1630}
+.opt:disabled{opacity:1;cursor:default}
+.q{margin-top:18px}
+.exp{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:#0b1640;border-left:4px solid var(--ok);font-size:15px}
+.exp.bad{border-left-color:var(--bad)}
+.wheelbox{position:relative;width:min(88vw,500px);aspect-ratio:1;margin:8px auto 0}
+.roda-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;text-align:center}
+.roda-grid .roda-palco{order:-1}
+.roda-info .serie,.roda-info .temp{display:none}
+button.girar{font-size:20px;padding:14px 36px;box-shadow:0 6px 18px #ffd40055}
+body.modo-roleta header h1,body.modo-roleta header .chips{display:none}
+body.modo-roleta header .wrap{padding-bottom:8px;padding-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+body.modo-roleta header .serie{font-size:22px;margin:0}
+body.modo-roleta header .temp{margin:0;font-size:14px}
+body.modo-roleta main.wrap{padding-top:8px}
+body.modo-roleta #v-roda{padding:12px}
+body.modo-roleta header .tag{display:none}
+@media(min-width:900px){
+  body.modo-roleta header{display:none}
+  .roda-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:28px;text-align:left;min-height:calc(100vh - 80px)}
+  .roda-grid .roda-palco{order:0}
+  .roda-info .serie,.roda-info .temp{display:block}
+  .roda-info .serie{font-size:clamp(28px,3vw,40px);white-space:nowrap;margin-bottom:6px}
+  .roda-info .temp{font-size:16px;margin-bottom:18px}
+  .roda-info .res{text-align:left}
+  .wheelbox{width:min(46vw,580px,calc(100vh - 170px))}
+}
+#wheel{width:100%;height:100%;will-change:transform}
+.pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);transform-origin:50% 0;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #d4af37;filter:drop-shadow(0 3px 3px #000a);z-index:3}
+#bola{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.wheelbox.spin #wheel{filter:drop-shadow(0 0 22px #d4af3799)}
+.lamp{fill:#d4af3766}
+.wheelbox.spin .lamp:nth-child(odd){animation:pisca .18s steps(1) infinite}
+.wheelbox.spin .lamp:nth-child(even){animation:pisca .18s steps(1) infinite .09s}
+@keyframes pisca{50%{fill:#fff8c0}}
+.res{font-size:clamp(26px,5vw,40px);font-weight:900;color:var(--acc);text-align:center;min-height:1.2em}
+.res.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:cai linear forwards}
+@keyframes cai{to{transform:translateY(105vh) rotate(720deg)}}
+#v-fim{text-align:center;padding:36px 20px}
+#v-fim .big{font-size:clamp(30px,6vw,48px);font-weight:900;color:var(--acc);line-height:1.1;margin:8px 0 16px}
+#v-fim .evo{max-width:760px;margin:18px auto 0;text-align:left;background:#0b1640;border:1px solid var(--line);border-radius:14px;padding:16px}
+#v-fim .evo h3{margin:0 0 6px}
+#v-fim .evo .passo{margin:10px 0 0;padding-left:12px;border-left:4px solid var(--acc)}
+#v-fim .tchau{font-size:clamp(20px,3.4vw,26px);font-weight:800;max-width:30ch;margin:20px auto 8px;line-height:1.25}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="tag">PRÉ-ESTREIA · COLEGIADO</span>
+  <p class="serie">Parceiros: <em>O Filme</em></p>
+  <p class="temp"><b>Parte 1</b> · 02/01 a 31/03/2027 · BB Consórcios</p>
+  <h1>Vendeu? Responda, gire e ganhe.</h1>
+  <ul class="chips">
+    <li><b>1 venda da semana</b> = 1 giro</li>
+    <li>Quiz de <b>3 perguntas</b></li>
+    <li>Pré-estreia: <b>giros à vontade</b></li>
+    <li><b>Constância</b>: selos e giro bônus</li>
+  </ul>
+</div></header>
+
+<main class="wrap">
+<p id="status" class="mut">Carregando…</p>
+
+<section id="v-cad" class="card hide">
+  <h2>Como quer ser chamado?</h2>
+  <p class="mut">Só para personalizar a brincadeira. Nada é gravado nem enviado.</p>
+  <form id="f-cad">
+    <label for="c-apelido">Seu nome ou apelido</label><input id="c-apelido" maxlength="20" required autocomplete="nickname">
+    <div class="row" style="margin-top:12px"><button type="submit">Salvar</button></div>
+  </form>
+</section>
+
+<section id="v-home" class="hide">
+  <div class="card">
+    <h2 id="ola">Nova proposta vendida</h2>
+    <div class="cota" id="cota">Pré-estreia: giros à vontade (na campanha, são até 2 por semana)</div>
+    <p class="mut">Na campanha, o vendedor informa a proposta registrada no Portal Parceiro ou via API. Aqui os dados já vêm preenchidos: é só seguir.</p>
+    <form id="f-prop">
+      <div class="grid2">
+        <div><label for="p-num">Número da proposta</label><input id="p-num" required inputmode="numeric"></div>
+        <div><label for="p-seg">Segmento</label><select id="p-seg"><option>Imóveis</option><option>Automóveis</option><option>Motos</option><option>Pesados</option><option>Serviços</option><option>Outros bens móveis</option></select></div>
+        <div><label for="p-val">Valor do crédito (R$)</label><input id="p-val" required inputmode="decimal"></div>
+        <div><label for="p-data">Data da venda</label><input id="p-data" type="date" required></div>
+      </div>
+      <p id="prop-err" class="err hide"></p>
+      <div class="row" style="margin-top:12px"><button type="submit">Ir para o quiz</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Constância</h2>
+    <p class="mut">Na campanha, quem gira em semanas seguidas sobe de selo. Girou em todas as semanas do mês? Ganha um giro bônus.</p>
+    <div id="cons"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Meus prêmios</h2><button class="ghost" id="b-editar" type="button">Trocar meu nome</button></div>
+    <div id="meus" class="mut">Nenhum giro ainda.</div>
+  </div>
+</section>
+
+<section id="v-quiz" class="card hide">
+  <h2>Quiz rápido: acerte 2 de 3 para girar</h2>
+  <p class="mut small" id="quiz-prop"></p>
+  <div id="qs"></div>
+  <p id="quiz-msg" class="err hide" aria-live="polite"></p>
+  <div class="row" style="margin-top:12px"><button id="b-quiz">Conferir respostas</button></div>
+</section>
+
+<section id="v-roda" class="card hide roda-grid">
+  <div class="roda-info">
+    <p class="serie">Parceiros: <em>O Filme</em></p>
+    <p class="temp"><b>Parte 1</b> · BB Consórcios</p>
+    <h2>Hora de girar!</h2>
+    <p class="mut small" id="roda-prop"></p>
+    <p class="res" id="res" aria-live="polite"></p>
+    <p class="mut" id="res-txt"></p>
+    <p class="mut small">Pré-estreia: prêmio fictício, sorteado neste aparelho. Na campanha, o sorteio roda no servidor da BB Consórcios.</p>
+  </div>
+  <div class="roda-palco">
+    <div class="wheelbox" id="wbox"><div class="pin" id="pin"></div><svg id="wheel" viewBox="0 0 200 200" role="img" aria-label="Roleta de prêmios"></svg><svg id="bola" viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="gb" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9bdc7"/></radialGradient></defs><circle id="ball" cx="100" cy="6" r="4.4" fill="url(#gb)" stroke="#0006" stroke-width=".5"/></svg></div>
+    <div class="row" style="justify-content:center;margin-top:6px"><button id="b-girar" class="girar">Girar a roleta</button></div>
+  </div>
+</section>
+
+<section id="v-fim" class="card hide">
+  <span class="tag">FIM DA CENA</span>
+  <p class="mut">Seu prêmio nesta proposta</p>
+  <p class="big" id="fim-premio"></p>
+  <p class="mut" id="fim-regra" style="max-width:60ch;margin:0 auto"></p>
+  <p id="fim-selo" style="margin-top:18px"></p>
+  <div id="fim-evo" class="evo"></div>
+  <p class="tchau" id="fim-msg"></p>
+  <p class="mut" id="fim-prox">Na pré-estreia o giro é à vontade. Na campanha, cada vendedor tem até 2 giros por semana.</p>
+  <div class="row" style="justify-content:center;margin-top:16px"><button id="b-inicio">Girar de novo</button></div>
+</section>
+</main>
+
+<script>
+{
+const PREMIOS=[
+ {id:'l500',label:'500 pontos Livelo',peso:35},
+ {id:'brinde',label:'Brinde BB Consórcios',peso:25},
+ {id:'l1000',label:'1.000 pontos Livelo',peso:20},
+ {id:'again',label:'Gire de novo!',peso:12},
+ {id:'l3000',label:'3.000 pontos Livelo',peso:7},
+ {id:'cine',label:'Ingresso de cinema',peso:3},
+ {id:'cel',label:'1 celular',peso:1}
+];
+const SEGS=['l500','brinde','l1000','again','l500','l3000','brinde','l1000','cine','again','brinde','l1000','cel','l500','l3000','brinde','l1000','again','cine','brinde','l3000','l1000','l500','again'];
+const ROT={l500:'500 LIVELO',brinde:'BRINDE BBC',l1000:'1.000 LIVELO',again:'GIRE +1',l3000:'3.000 LIVELO',cine:'CINEMA',cel:'CELULAR'};
+const QUIZ=[
+ {q:'O consórcio cobra juros?',o:['Sim, juros mensais sobre o crédito','Não. O principal custo é a taxa de administração','Só quem dá lance paga juros'],c:1,e:'No consórcio não há juros. O custo principal é a taxa de administração, somada ao fundo de reserva e ao seguro quando previstos no contrato.'},
+ {q:'Como o consorciado é contemplado?',o:['Por sorteio ou por lance, nas assembleias','Por ordem de entrada no grupo','Quando paga metade do plano'],c:0,e:'A contemplação acontece nas assembleias do grupo, por sorteio ou por lance.'},
+ {q:'O que é lance embutido?',o:['Lance pago em dinheiro à vista','Usar parte da própria carta de crédito como lance','Lance feito pela administradora'],c:1,e:'No lance embutido, o consorciado usa parte do valor da própria carta de crédito para ofertar o lance, dentro do limite do regulamento do grupo.'},
+ {q:'Quem autoriza, regula e fiscaliza as administradoras de consórcio no Brasil?',o:['Banco Central do Brasil','Receita Federal','Procon'],c:0,e:'O Banco Central do Brasil autoriza o funcionamento, regula e fiscaliza as administradoras de consórcio.'},
+ {q:'Para que serve o fundo de reserva?',o:['Pagar a comissão do vendedor','Proteger o grupo contra insuficiência de recursos e outras despesas previstas','Antecipar a contemplação'],c:1,e:'O fundo de reserva protege o grupo: cobre, por exemplo, insuficiência de recursos por atraso de pagamentos e outras despesas previstas no contrato.'},
+ {q:'Onde acontecem as contemplações por sorteio e lance?',o:['Na assembleia geral ordinária, na periodicidade prevista no contrato','Na agência, quando o cliente pedir','Só na última assembleia do grupo'],c:0,e:'As contemplações acontecem nas assembleias gerais ordinárias, na periodicidade prevista no contrato (normalmente mensal).'},
+ {q:'O que o consorciado recebe quando é contemplado?',o:['O bem entregue pela administradora','Uma carta de crédito para comprar o bem','Devolução das parcelas pagas'],c:1,e:'Ao ser contemplado, o consorciado passa a ter direito ao crédito (carta de crédito) para comprar o bem ou serviço previsto no plano.'},
+ {q:'Qual lei dispõe sobre o Sistema de Consórcios no Brasil?',o:['Lei nº 8.078/1990','Lei nº 11.795/2008','Lei nº 9.613/1998'],c:1,e:'A Lei nº 11.795/2008 dispõe sobre o Sistema de Consórcio. A 8.078/1990 é o Código de Defesa do Consumidor e a 9.613/1998 trata de lavagem de dinheiro.'},
+ {q:'Pela Lei 11.795/2008, o que é consórcio?',o:['Empréstimo da administradora com juros reduzidos','Reunião de pessoas em grupo, com prazo e número de cotas definidos, para adquirir bens ou serviços por autofinanciamento','Aplicação financeira com rendimento garantido'],c:1,e:'A lei define consórcio como a reunião de pessoas naturais e jurídicas em grupo, com prazo e número de cotas previamente determinados, promovida pela administradora, para propiciar a aquisição de bens ou serviços por autofinanciamento.'},
+ {q:'O patrimônio do grupo de consórcio se confunde com o da administradora?',o:['Sim, é tudo da administradora','Não. O grupo é autônomo e tem patrimônio próprio','Só se o grupo tiver menos de 100 cotas'],c:1,e:'O grupo de consórcio é uma sociedade não personificada, autônoma, com patrimônio próprio que não se confunde com o da administradora.'},
+ {q:'Qual é a remuneração da administradora pelo serviço prestado ao grupo?',o:['Os juros das parcelas','O rendimento do fundo comum','A taxa de administração'],c:2,e:'A administradora é remunerada pela taxa de administração, prevista no contrato.'},
+ {q:'O consorciado pode transferir sua cota para outra pessoa?',o:['Sim, com prévia anuência da administradora','Não, a cota é intransferível','Sim, sem precisar avisar ninguém'],c:0,e:'Os direitos e obrigações do consorciado podem ser transferidos a terceiros mediante prévia anuência da administradora.'},
+ {q:'Quando o consorciado excluído (desistente) recebe de volta o que pagou ao fundo comum?',o:['Imediatamente após desistir','Quando sua cota for contemplada por sorteio, conforme a lei e o contrato','Nunca recebe nada'],c:1,e:'O excluído continua concorrendo aos sorteios e recebe a restituição dos valores pagos ao fundo comum quando sua cota for contemplada, nas condições da lei e do contrato.'},
+ {q:'Ao comprar o bem com a carta de crédito, o que normalmente fica como garantia para o grupo?',o:['O próprio bem, alienado fiduciariamente','O imóvel onde o cliente mora','Nenhuma garantia é exigida'],c:0,e:'O bem adquirido com o crédito normalmente fica alienado fiduciariamente como garantia das parcelas que ainda faltam pagar. A administradora pode exigir garantias adicionais conforme o contrato.'},
+ {q:'As administradoras de consórcio estão sujeitas à lei de prevenção à lavagem de dinheiro?',o:['Não, só os bancos','Sim, e devem comunicar operações suspeitas ao Coaf','Só em consórcios de imóveis'],c:1,e:'Administradoras de consórcio estão sujeitas à Lei 9.613/1998 e devem manter controles de PLD/FT e comunicar operações suspeitas ao Coaf.'},
+ {q:'Um cliente quer pagar lances altos em espécie e se recusa a informar a origem do dinheiro. O que o vendedor deve fazer?',o:['Seguir com a venda, pois o valor é do cliente','Avisar o cliente de que ele será investigado','Reportar à área de PLD pelos canais internos, sem alertar o cliente'],c:2,e:'Diante de indícios de lavagem de dinheiro, o caminho é reportar pelos canais internos da administradora, sem alertar o cliente.'},
+ {q:'Como normalmente é composta a parcela do consórcio?',o:['Fundo comum, taxa de administração e, quando previstos, fundo de reserva e seguro','Só a taxa de administração','Juros mais correção monetária'],c:0,e:'A parcela soma a contribuição ao fundo comum, a taxa de administração e, quando previstos no contrato, o fundo de reserva e o seguro.'},
+ {q:'Como o valor do crédito costuma ser atualizado ao longo do grupo?',o:['Nunca muda','Pelo índice ou preço de referência previsto no contrato','Pela taxa Selic, sempre'],c:1,e:'O crédito e as parcelas são atualizados pelo índice ou pelo preço do bem de referência definido no contrato.'},
+ {q:'O que é lance fixo?',o:['Um lance com percentual predefinido no regulamento do grupo','Um lance que nunca pode ser contemplado','O valor da primeira parcela'],c:0,e:'No lance fixo, o percentual é definido previamente no regulamento do grupo; se houver mais de um, vale o critério de desempate do contrato.'},
+ {q:'O Código de Defesa do Consumidor se aplica à relação entre o consorciado e a administradora?',o:['Sim','Não, só a Lei 11.795/2008','Só para pessoa jurídica'],c:0,e:'A relação entre consorciado e administradora é de consumo, e o CDC se aplica junto com a Lei 11.795/2008.'},
+ {q:'Para que serve o fundo comum do grupo?',o:['Pagar os salários da administradora','Pagar os créditos dos consorciados contemplados','Formar o lucro do grupo'],c:1,e:'O fundo comum é formado pelas contribuições dos consorciados e serve para pagar os créditos dos contemplados e as restituições previstas.'}
+];
+const TCHAU=[
+ n=>`${n}, você é protagonista de Parceiros: O Filme! Cada proposta é uma nova cena.`,
+ n=>`Valeu, ${n}! Quem larga na frente escreve o roteiro.`,
+ n=>`${n}, todo grande sucesso começa na estreia, e o seu filme já começou!`,
+ n=>`Mandou bem, ${n}! A estreia é sua.`
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const dt=t=>new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const views=['v-cad','v-home','v-quiz','v-roda','v-fim'];
+const show=v=>{document.body.classList.toggle('modo-roleta',v==='v-roda');views.forEach(x=>$(x).classList.toggle('hide',x!==v));$('status').classList.add('hide');window.scrollTo(0,0)};
+const msg=(el,t,ok)=>{$(el).textContent=t;$(el).classList.toggle('hide',!t);$(el).classList.toggle('okmsg',!!ok)};
+const DIA=864e5,pad=n=>String(n).padStart(2,'0');
+const semana=t=>{const x=new Date(t);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getTime()};
+const ddmm=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const isoLocal=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+// sorteio com crypto quando disponível: resultado e perguntas sempre aleatórios
+const rnd=()=>{try{return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}catch(e){return Math.random()}};
+const embaralha=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SELOS=[[4,'Estrela do Filme'],[3,'Protagonista'],[2,'Em Cena'],[1,'Estreia']];
+const selo=n=>n>0?(SELOS.find(([min])=>n>=min)||SELOS[3])[1]:'';
+
+let nome='',giros=[],atual=null,quizSet=[],respostas=[],rot=0,extras=0,girando=false,celSaiu=false,cineN=0,ultimas=[];
+try{nome=localStorage.getItem('pof-nome')||''}catch(e){}
+
+// ---------- roleta ----------
+function desenha(){
+ const n=SEGS.length,R=88,r0=34,cx=100,cy=100,st=360/n,P=(rr,ang)=>{const t=(ang-90)*Math.PI/180;return [(cx+rr*Math.cos(t)).toFixed(2),(cy+rr*Math.sin(t)).toFixed(2)]};
+ let h=`<circle cx="100" cy="100" r="99.5" fill="#2a1608" stroke="#d4af37" stroke-width="1.6"/><circle cx="100" cy="100" r="91" fill="#120a04" stroke="#d4af37" stroke-width="1"/>`;
+ h+=`<g>${Array.from({length:24},(_,k)=>{const [x,y]=P(95.5,k*15+7.5);return `<circle class="lamp" cx="${x}" cy="${y}" r="1.9"/>`}).join('')}</g>`;
+ SEGS.forEach((id,i)=>{
+  const a0=i*st,a1=(i+1)*st,[x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(r0,a1),[x3,y3]=P(r0,a0);
+  const cor=id==='cel'?'#0a7d3b':(i%2?'#111111':'#c8102e');
+  h+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z" fill="${cor}" stroke="#d4af37" stroke-width=".6"/>`;
+  const mid=a0+st/2,ym=cy-(R+r0)/2-2;
+  h+=`<g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${ym}" transform="rotate(-90 ${cx} ${ym})" text-anchor="middle" dominant-baseline="central" font-family="Archivo" font-weight="800" font-size="${ROT[id].length>9?5.6:6.4}" fill="#fff" letter-spacing=".2">${esc(ROT[id])}</text></g>`;
+ });
+ h+=`<circle cx="100" cy="100" r="${r0}" fill="#1a0f06" stroke="#d4af37" stroke-width="1.2"/><circle cx="100" cy="100" r="22" fill="none" stroke="#d4af3755" stroke-width="1"/>`;
+ h+=`<g stroke="#d4af37" stroke-width="3" stroke-linecap="round"><line x1="100" y1="80" x2="100" y2="120"/><line x1="80" y1="100" x2="120" y2="100"/></g><circle cx="100" cy="100" r="7" fill="#d4af37"/><circle cx="100" cy="100" r="3" fill="#fff6d0"/>`;
+ $('wheel').innerHTML=h;
+}
+function sorteia(semAgain){
+ const lista=PREMIOS.map((p,i)=>({i,w:(semAgain&&p.id==='again')||(p.id==='cel'&&celSaiu)||(p.id==='cine'&&cineN>=30)?0:p.peso}));
+ const tot=lista.reduce((a,b)=>a+b.w,0);let r=rnd()*tot;
+ for(const x of lista){if((r-=x.w)<0)return x.i}return 0;
+}
+let ac=null;
+function som(f,d,v,t0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(t0||0);
+ o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function confete(){const cores=['#ffd400','#3ddc97','#ff6b6b','#ffffff','#5b7cff'];
+ for(let k=0;k<70;k++){const s=document.createElement('span');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=cores[k%cores.length];
+  s.style.animationDuration=(1.6+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+function anima(ate,dur){
+ return new Promise(ok=>{const ini=rot,t0=performance.now(),seg=360/SEGS.length,voltasBola=6+Math.random()*2;let ult=-1,tick=0;
+  const ease=t=>1-Math.pow(1-t,3.2),ball=$('ball');
+  const passo=agora=>{const t=Math.min(1,(agora-t0)/dur),e=ease(t);rot=ini+(ate-ini)*e;
+   $('wheel').style.transform=`rotate(${rot}deg)`;
+   const ba=-voltasBola*360*(1-ease(Math.min(1,t*1.08))),cai=t<.62?0:Math.min(1,(t-.62)/.3),pulo=t>.62&&t<.95?Math.abs(Math.sin(t*60))*2.2*(1-cai):0;
+   const br=95-23*cai*cai+pulo,rad=ba*Math.PI/180;ball.setAttribute('cx',(100+br*Math.sin(rad)).toFixed(2));ball.setAttribute('cy',(100-br*Math.cos(rad)).toFixed(2));
+   const idx=Math.floor(((360-rot%360)%360)/seg);
+   if(idx!==ult&&agora-tick>30){ult=idx;tick=agora;som(1500,.025,.035);$('pin').animate([{transform:'translateX(-50%) rotate(-20deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:90})}
+   t<1?requestAnimationFrame(passo):ok()};
+  requestAnimationFrame(passo)});
+}
+async function girar(){
+ if(girando)return;girando=true;$('b-girar').disabled=true;$('res').textContent='';$('res-txt').textContent='';$('res').classList.remove('pop');
+ const i=sorteia(extras>=2),casas=SEGS.map((id,j)=>id===PREMIOS[i].id?j:-1).filter(j=>j>=0),j=casas[Math.floor(rnd()*casas.length)];
+ const seg=360/SEGS.length,centro=j*seg+seg/2,jit=(rnd()-.5)*seg*.5;
+ const alvo=rot+360*(16+Math.floor(rnd()*3))+(((360-centro-jit)-(rot%360))%360+360)%360;
+ $('wbox').classList.add('spin');await anima(alvo,10000);$('wbox').classList.remove('spin');
+ const p=PREMIOS[i];
+ void $('res').offsetWidth;$('res').classList.add('pop');
+ if(p.id==='again'){extras++;$('res').textContent='Gire de novo!';$('res-txt').textContent='A roleta te deu mais uma chance. Gire outra vez!';
+  som(660,.12,.08);som(990,.18,.08,.12);girando=false;$('b-girar').disabled=false;return}
+ $('res').textContent=p.label;$('res-txt').textContent='Parabéns!';
+ [523,659,784,1047].forEach((f,k)=>som(f,.22,.08,k*.12));confete();
+ $('b-girar').classList.add('hide');
+ if(p.id==='cel')celSaiu=true;if(p.id==='cine')cineN++;
+ giros.push({proposta:atual.num,premio:p.label,data:Date.now()});
+ girando=false;setTimeout(()=>encerra(p),2200);
+}
+function encerra(p){
+ $('fim-premio').textContent=p.label;
+ $('fim-regra').textContent=(p.id==='cel'?'Na campanha, o celular é pago com uma cota de consórcio de Outros Bens Móveis quitada e contemplada, sem custo adicional para o vendedor, e entregue em até 60 dias. ':'')
+  +(p.id==='cine'?'Na campanha, o vendedor recebe um voucher de ingresso de cinema. ':'')
+  +'Na campanha, o prêmio é liberado depois que a BB Consórcios validar a proposta e a 1ª parcela estiver paga. Aqui, é só de brincadeira.';
+ $('fim-msg').textContent=TCHAU[Math.floor(rnd()*TCHAU.length)](nome||'Protagonista');
+ const n=giros.length;
+ $('fim-selo').innerHTML=`<span class="selo">${esc(n)} giro${n>1?'s':''} na pré-estreia</span>`;
+ $('fim-evo').innerHTML=`<h3>Como funciona na campanha</h3>
+  <p class="passo"><b>Constância:</b> gire em semanas seguidas para subir de selo: Estreia, Em Cena, Protagonista e Estrela do Filme.</p>
+  <p class="passo"><b>Giro bônus:</b> quem gira em todas as semanas do mês ganha um giro extra.</p>
+  <p class="passo"><b>Cartaz do Filme:</b> quem vende em todas as semanas da parte ganha a foto no cartaz publicado no Portal Parceiro.</p>`;
+ atual=null;show('v-fim');
+}
+
+// ---------- quiz (3 perguntas sorteadas, evitando repetir as da rodada anterior) ----------
+let quizFase='responder';
+function abreQuiz(){
+ let pool=QUIZ.map((q,i)=>i).filter(i=>!ultimas.includes(i));if(pool.length<3)pool=QUIZ.map((q,i)=>i);
+ const idx=embaralha(pool).slice(0,3);ultimas=idx;
+ quizSet=idx.map(i=>{const q=QUIZ[i],ord=embaralha(q.o.map((_,k)=>k));return {q:q.q,e:q.e,o:ord.map(k=>q.o[k]),c:ord.indexOf(q.c)}});
+ respostas=[null,null,null];
+ $('qs').innerHTML=quizSet.map((q,qi)=>`<div class="q"><b>${qi+1}. ${esc(q.q)}</b>${q.o.map((o,oi)=>`<button type="button" class="opt" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`).join('')}</div>`).join('');
+ quizFase='responder';$('b-quiz').textContent='Conferir respostas';
+ msg('quiz-msg','');$('quiz-prop').textContent='Proposta '+atual.num+' · venda em '+ddmm(isoLocal(atual.dataVenda))+' · '+atual.seg+' · '+brl(atual.val);show('v-quiz');
+}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||quizFase!=='responder')return;const q=+b.dataset.q;respostas[q]=+b.dataset.o;
+ document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x=>x.classList.toggle('sel',x===b))});
+$('b-quiz').addEventListener('click',()=>{
+ if(quizFase==='passou'){extras=0;$('roda-prop').textContent='Proposta '+atual.num+' · quiz '+atual.quiz;
+  $('res').textContent='';$('res-txt').textContent='';$('b-girar').classList.remove('hide');$('b-girar').disabled=false;show('v-roda');return}
+ if(quizFase==='falhou')return abreQuiz();
+ if(respostas.includes(null))return msg('quiz-msg','Responda as 3 perguntas.');
+ const certos=respostas.filter((r,i)=>r===quizSet[i].c).length;
+ quizSet.forEach((q,qi)=>{
+  const bs=document.querySelectorAll(`.opt[data-q="${qi}"]`);
+  bs.forEach(b=>{const o=+b.dataset.o;b.disabled=true;b.classList.remove('sel');if(o===q.c)b.classList.add('ok');else if(o===respostas[qi])b.classList.add('bad')});
+  const ok=respostas[qi]===q.c,p=document.createElement('p');p.className='exp'+(ok?'':' bad');
+  p.textContent=(ok?'Certo! ':'Resposta certa: '+q.o[q.c]+'. ')+q.e;bs[bs.length-1].after(p);
+ });
+ if(certos>=2){quizFase='passou';atual.quiz=certos+'/3';msg('quiz-msg',`Você acertou ${certos} de 3! Confira o gabarito e vá para a roleta.`,true);$('b-quiz').textContent='Ir para a roleta'}
+ else{quizFase='falhou';msg('quiz-msg',`Você acertou ${certos} de 3. Veja as respostas certas acima e tente de novo com outras perguntas.`);$('b-quiz').textContent='Tentar com novas perguntas'}
+});
+$('b-girar').addEventListener('click',girar);
+$('b-inicio').addEventListener('click',home);
+
+// ---------- início ----------
+const SEGM=['Imóveis','Automóveis','Motos','Pesados','Serviços','Outros bens móveis'],VAL={Imóveis:[150,500],Automóveis:[50,150],Motos:[15,40],Pesados:[250,600],Serviços:[10,30],'Outros bens móveis':[10,50]};
+$('f-cad').addEventListener('submit',e=>{e.preventDefault();nome=$('c-apelido').value.trim().slice(0,20);try{localStorage.setItem('pof-nome',nome)}catch(x){}home()});
+$('b-editar').addEventListener('click',()=>{$('c-apelido').value=nome;show('v-cad')});
+$('f-prop').addEventListener('submit',e=>{e.preventDefault();
+ const num=$('p-num').value.replace(/\D/g,''),val=parseFloat($('p-val').value.replace(/\./g,'').replace(',','.')),dataVenda=$('p-data').value;
+ if(num.length<4)return msg('prop-err','Número de proposta inválido.');if(!(val>0))return msg('prop-err','Informe o valor do crédito.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(dataVenda))return msg('prop-err','Informe a data da venda.');
+ msg('prop-err','');atual={num,seg:$('p-seg').value,val,dataVenda};abreQuiz();
+});
+function home(){
+ if(!nome)return show('v-cad');
+ show('v-home');$('ola').textContent='Olá, '+nome+'! Vendeu mais uma?';
+ const s=SEGM[Math.floor(rnd()*SEGM.length)],[a,b]=VAL[s];
+ $('p-num').value=String(Math.floor(1e6+rnd()*9e6));$('p-seg').value=s;$('p-val').value=String(Math.round((a+rnd()*(b-a)))*1000);
+ const hj=hojeISO();$('p-data').max=hj;$('p-data').value=hj;
+ const w0=semana(Date.now()),n=giros.length;
+ $('cons').innerHTML=(n?`<span class="selo">Estreia <small>pré-estreia</small></span>`:'<span class="mut">Gire para ganhar seu primeiro selo: Estreia.</span>')
+  +`<p class="mut small" style="margin:12px 0 0">Selos: Estreia (1 semana) · Em Cena (2) · Protagonista (3) · Estrela do Filme (4 ou mais seguidas)</p>`
+  +`<div class="sems">${[0,1,2,3].map(i=>{const w=w0+i*7*DIA;return `<div class="sem${i===0&&n?' on':''}${i===0?' atual':''}"><b>${i===0&&n?'✓':'·'}</b>Semana ${i+1}<br><span class="mut small">${ddmm(w)} a ${ddmm(w+6*DIA)}</span></div>`}).join('')}</div>`;
+ if(!giros.length){$('meus').textContent='Nenhum giro ainda.';return}
+ $('meus').innerHTML='<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Proposta</th><th>Prêmio</th></tr></thead><tbody>'+
+  [...giros].reverse().map(g=>`<tr><td data-l="Data">${esc(dt(g.data))}</td><td data-l="Proposta">${esc(g.proposta)}</td><td data-l="Prêmio">${esc(g.premio)}</td></tr>`).join('')+'</tbody></table></div>';
+}
+desenha();home();
+}
+</script>
+</body>
+</html>
