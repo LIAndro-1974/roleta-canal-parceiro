@@ -297,6 +297,23 @@ function som(f,d,v,t0){try{audio();const o=ac.createOscillator(),g=ac.createGain
 function confete(){const cores=['#ffd400','#3ddc97','#ff6b6b','#ffffff','#5b7cff'];
  for(let k=0;k<70;k++){const s=document.createElement('span');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=cores[k%cores.length];
   s.style.animationDuration=(1.6+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3800)}}
+// monta a trilha do giro inteira (cliques + vitória) como arquivo WAV, igual ao vídeo da apresentação
+const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
+let trilhaOk=false;
+function trilha(ini,ate,dur,id){
+ const sr=22050,tot=dur/1000+1.6,N=Math.ceil(sr*tot),a=new Float32Array(N),seg=360/SEGS.length,ease=t=>1-Math.pow(1-t,3.2);
+ const toca=(f,d,v,t0)=>{const s=Math.floor(t0*sr),n=Math.floor(d*sr),k=Math.log(1e-4/v)/n;for(let i=0;i<n&&s+i<N;i++){a[s+i]+=(Math.sin(2*Math.PI*f*i/sr)>=0?1:-1)*v*Math.exp(k*i)}};
+ let ult=-1,tick=-1;
+ for(let ms=0;ms<=dur;ms+=2){const r=ini+(ate-ini)*ease(ms/dur),idx=Math.floor(((360-r%360)%360)/seg);if(idx!==ult&&ms-tick>30){ult=idx;tick=ms;toca(1500,.03,.35,ms/1000)}}
+ const fim=dur/1000;
+ if(id==='again'){toca(660,.14,.4,fim);toca(990,.2,.4,fim+.12)}else[523,659,784,1047].forEach((f,k)=>toca(f,.26,.4,fim+k*.12));
+ let mx=0;for(const x of a)mx=Math.max(mx,Math.abs(x));const g=mx?.9/mx:1;
+ const buf=new ArrayBuffer(44+N*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+N*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,N*2,true);
+ for(let i=0;i<N;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]*g))*32767,true);
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
 function anima(ate,dur){
  return new Promise(ok=>{const ini=rot,t0=performance.now(),seg=360/SEGS.length,voltasBola=6+Math.random()*2;let ult=-1,tick=0;
   const ease=t=>1-Math.pow(1-t,3.2),ball=$('ball');
@@ -305,7 +322,7 @@ function anima(ate,dur){
    const ba=-voltasBola*360*(1-ease(Math.min(1,t*1.08))),cai=t<.62?0:Math.min(1,(t-.62)/.3),pulo=t>.62&&t<.95?Math.abs(Math.sin(t*60))*2.2*(1-cai):0;
    const br=95-23*cai*cai+pulo,rad=ba*Math.PI/180;ball.setAttribute('cx',(100+br*Math.sin(rad)).toFixed(2));ball.setAttribute('cy',(100-br*Math.cos(rad)).toFixed(2));
    const idx=Math.floor(((360-rot%360)%360)/seg);
-   if(idx!==ult&&agora-tick>30){ult=idx;tick=agora;som(1500,.03,.12);$('pin').animate([{transform:'translateX(-50%) rotate(-20deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:90})}
+   if(idx!==ult&&agora-tick>30){ult=idx;tick=agora;if(!trilhaOk)som(1500,.03,.12);$('pin').animate([{transform:'translateX(-50%) rotate(-20deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:90})}
    t<1?requestAnimationFrame(passo):ok()};
   requestAnimationFrame(passo)});
 }
@@ -314,13 +331,15 @@ async function girar(){
  const i=sorteia(extras>=2),casas=SEGS.map((id,j)=>id===PREMIOS[i].id?j:-1).filter(j=>j>=0),j=casas[Math.floor(rnd()*casas.length)];
  const seg=360/SEGS.length,centro=j*seg+seg/2,jit=(rnd()-.5)*seg*.5;
  const alvo=rot+360*(16+Math.floor(rnd()*3))+(((360-centro-jit)-(rot%360))%360+360)%360;
+ trilhaOk=false;try{if(player.src)URL.revokeObjectURL(player.src);player.src=trilha(rot,alvo,10000,PREMIOS[i].id);player.currentTime=0;
+  const pr=player.play();trilhaOk=true;if(pr&&pr.catch)pr.catch(()=>{trilhaOk=false;audio()})}catch(e){trilhaOk=false}
  $('wbox').classList.add('spin');await anima(alvo,10000);$('wbox').classList.remove('spin');
  const p=PREMIOS[i];
  void $('res').offsetWidth;$('res').classList.add('pop');
  if(p.id==='again'){extras++;$('res').textContent='Gire de novo!';$('res-txt').textContent='A roleta te deu mais uma chance. Gire outra vez!';
-  som(660,.14,.16);som(990,.2,.16,.12);girando=false;$('b-girar').disabled=false;return}
+  if(!trilhaOk){som(660,.14,.16);som(990,.2,.16,.12)}girando=false;$('b-girar').disabled=false;return}
  $('res').textContent=p.label;$('res-txt').textContent='Parabéns!';
- [523,659,784,1047].forEach((f,k)=>som(f,.26,.16,k*.12));confete();
+ if(!trilhaOk)[523,659,784,1047].forEach((f,k)=>som(f,.26,.16,k*.12));confete();
  $('b-girar').classList.add('hide');
  if(p.id==='cel')celSaiu=true;if(p.id==='cine')cineN++;
  giros.push({proposta:atual.num,premio:p.label,data:Date.now()});
