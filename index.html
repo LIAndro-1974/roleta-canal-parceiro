@@ -6,14 +6,14 @@
 <title>Roleta do Canal Parceiro</title>
 <link rel="icon" type="image/png" href="assets/icone.png">
 <link rel="apple-touch-icon" href="assets/icone.png">
-<meta property="og:title" content="Canal Parceiro: A Série · Temporada 1">
-<meta property="og:description" content="Vendeu? Responda, gire e ganhe! Pontos Livelo, brindes BB Consórcios e até um celular. Estreia 02/01.">
-<meta property="og:image" content="https://liandro-1974.github.io/roleta-canal-parceiro/assets/banner.png">
+<meta property="og:title" content="Parceiros: O Filme · Roleta do Canal Parceiro">
+<meta property="og:description" content="Vendeu? Responda, gire e ganhe! Pontos Livelo, brindes, cinema, celular e motos elétricas. Estreia 02/01.">
+<meta property="og:image" content="https://liandro-1974.github.io/roleta-canal-parceiro/assets/banner.png?v=2">
 <meta property="og:url" content="https://liandro-1974.github.io/roleta-canal-parceiro/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e ajustar as chances da roleta. Visual de pôster de série, azul-marinho com amarelo.">
+<meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e ajustar as chances da roleta. Visual de pôster de cinema, azul-marinho com amarelo.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=202612141339"></script>
+<script src="config.js?v=202612221930"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -58,8 +58,8 @@ header h1{color:var(--ink);margin-bottom:14px}
 .chips li b{color:var(--acc)}
 </style>
 <header><div class="wrap">
-  <p class="serie">Canal Parceiro: <em>A Série</em></p>
-  <p class="temp"><b id="hdr-temp">Temporada 1 · A Largada</b><span class="temp-extra" id="hdr-extra"> · 02/01 a 31/03/2027 · BB Consórcios</span></p>
+  <p class="serie">Parceiros: <em>O Filme</em></p>
+  <p class="temp"><b id="hdr-temp">Parte 1</b><span class="temp-extra" id="hdr-extra"> · 02/01 a 31/03/2027 · BB Consórcios</span></p>
   <h1>Vendeu? Responda, gire e ganhe.</h1>
   <ul class="chips">
     <li><b>1 venda da semana</b> = 1 giro</li>
@@ -190,8 +190,8 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
   .up{margin-top:12px;padding:14px;border:2px dashed var(--acc);border-radius:12px}
   </style>
   <div class="card">
-    <h2>Cartaz da Temporada</h2>
-    <p class="mut">Quem vender em todas as semanas da temporada ganha o direito de enviar uma foto para o cartaz oficial, publicado no Portal Parceiro.</p>
+    <h2>Cartaz do Filme</h2>
+    <p class="mut">Quem vender em todas as semanas da parte ganha o direito de enviar uma foto para o cartaz oficial, publicado no Portal Parceiro.</p>
     <div class="cartaz-wrap"><div class="cartaz" id="cartaz"></div><div id="cartaz-info"></div></div>
   </div>
   <div class="card">
@@ -259,8 +259,8 @@ body.modo-roleta #v-roda{padding:12px}
 </style>
 <section id="v-roda" class="card hide roda-grid">
   <div class="roda-info">
-    <p class="serie">Canal Parceiro: <em>A Série</em></p>
-    <p class="temp"><b id="roda-temp">Temporada 1 · A Largada</b> · BB Consórcios</p>
+    <p class="serie">Parceiros: <em>O Filme</em></p>
+    <p class="temp"><b id="roda-temp">Parte 1</b> · BB Consórcios</p>
     <h2>Hora de girar!</h2>
     <p class="mut small" id="roda-prop"></p>
     <p class="res" id="res" aria-live="polite"></p>
@@ -282,7 +282,7 @@ body.modo-roleta #v-roda{padding:12px}
 #v-fim .tchau{font-size:clamp(20px,3.4vw,26px);font-weight:800;max-width:30ch;margin:20px auto 8px;line-height:1.25}
 </style>
 <section id="v-fim" class="card hide">
-  <span class="tag">FIM DO EPISÓDIO</span>
+  <span class="tag">FIM DA SESSÃO</span>
   <p class="mut">Seu prêmio nesta proposta</p>
   <p class="big" id="fim-premio"></p>
   <p class="mut" id="fim-regra" style="max-width:60ch;margin:0 auto"></p>
@@ -340,17 +340,17 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <div class="scroll" style="margin-top:12px">
       <table class="stack"><thead><tr><th>Giro</th><th>Vendedor</th><th>Chave P</th><th>CPF</th><th>Parceiro</th><th>Proposta</th><th>Venda</th><th>Segmento</th><th>Crédito</th><th>Quiz</th><th>Prêmio</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
     </div>
-    <p class="mut small">Entregue o prêmio só depois de conferir a proposta na base e a 1ª parcela paga. O celular é pago com cota de consórcio de Outros Bens Móveis quitada e contemplada, sem custo para o ganhador, em até 60 dias da conquista.</p>
+    <p class="mut small">Entregue o prêmio só depois de conferir a proposta na base e a 1ª parcela paga. O celular e as motos elétricas são pagos com cota de consórcio quitada e contemplada, sem custo para o ganhador, em até 60 dias da conquista.</p>
   </div>
   <div class="card">
-    <h2>Cartaz da Temporada</h2>
-    <p class="mut">Vendedores com venda em todas as semanas da temporada podem enviar uma foto depois que ela terminar. Aprove as fotos que vão para o cartaz publicado no Portal Parceiro.</p>
+    <h2>Cartaz do Filme</h2>
+    <p class="mut">Vendedores com venda em todas as semanas da parte podem enviar uma foto depois que ela terminar. Aprove as fotos que vão para o cartaz publicado no Portal Parceiro.</p>
     <div class="grid2">
-      <div><label for="t-nome">Temporada</label><input id="t-nome"></div>
+      <div><label for="t-nome">Parte do filme</label><input id="t-nome"></div>
       <div><label for="t-ini">Início</label><input id="t-ini" type="date"></div>
       <div><label for="t-fim">Fim</label><input id="t-fim" type="date"></div>
     </div>
-    <div class="row" style="margin-top:12px"><button id="b-temp">Salvar temporada</button><span id="temp-msg" class="mut small"></span></div>
+    <div class="row" style="margin-top:12px"><button id="b-temp">Salvar parte</button><span id="temp-msg" class="mut small"></span></div>
     <p class="mut small" id="temp-info"></p>
     <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com venda</th><th>Foto</th><th>Situação da foto</th></tr></thead><tbody id="tb4"></tbody></table></div>
   </div>
@@ -376,8 +376,9 @@ td select{padding:6px;font-size:14px;min-width:160px}
   </div>
   <div class="card">
     <h2>Chances da roleta</h2>
-    <p class="mut">Peso relativo de cada prêmio. O celular sai no máximo 1 vez por mês em toda a campanha; depois disso, deixa de sair até o mês seguinte.</p>
+    <p class="mut">Peso relativo de cada prêmio. O celular e as duas motos elétricas têm limite mensal em toda a campanha (padrão: 1 celular, 2 motos de 32 km/h e 2 motos acima de 32 km/h); atingido o limite, o prêmio deixa de sair até o mês seguinte. O ingresso de cinema também tem limite mensal (padrão: 30 por mês, somando todos os vendedores); atingido o limite, deixa de sair até o mês seguinte.</p>
     <p id="cel-mes" class="small"></p>
+    <div class="grid2"><div><label for="w-cinemes">Limite de ingressos de cinema por mês</label><input id="w-cinemes" type="number" min="0" step="1"></div><div><label for="lim-cel">Celulares por mês</label><input id="lim-cel" type="number" min="0" step="1"></div><div><label for="lim-mt1">Motos elétricas 32 km/h por mês</label><input id="lim-mt1" type="number" min="0" step="1"></div><div><label for="lim-mt2">Motos elétricas acima de 32 km/h por mês</label><input id="lim-mt2" type="number" min="0" step="1"></div></div>
     <div class="grid2" id="pesos"></div>
     <div class="row" style="margin-top:12px"><button id="b-pesos">Salvar chances</button><span id="pesos-msg" class="mut small"></span></div>
   </div>
@@ -385,17 +386,29 @@ td select{padding:6px;font-size:14px;min-width:160px}
   .simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
   .simres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:16px}
   .simres div{background:#0b1640;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .sorte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+  .sorte .gp{background:#0b1640;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px}
+  .sorte .gp h4{margin:0 0 4px;font-size:16px}
+  .sorte .gp .dois{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .sorte .gp p{margin:8px 0 0;font-size:14px;line-height:1.45}
   .simres b{display:block;font-size:24px;font-weight:900;color:var(--acc)}
   </style>
   <div class="card">
-    <h2>Simulador de custo da temporada</h2>
-    <p class="mut">Lance o preço de cada prêmio e o volume esperado. O custo usa as chances salvas da roleta, já considera o "Gire de novo" e o limite de 1 celular por mês.</p>
+    <h2>Simulador de custo da parte</h2>
+    <p class="mut">Lance o preço de cada prêmio e o volume esperado. O custo usa as chances salvas da roleta, já considera o "Gire de novo", o limite mensal de ingressos de cinema e mostra o celular e as motos na quantidade máxima do mês e no valor esperado pela sorte. O carro elétrico não entra aqui: ele não sai na roleta.</p>
     <div class="simg">
       <div><label for="sim-ponto">Preço do ponto Livelo (R$)</label><input id="sim-ponto" type="number" min="0" step="0.01"></div>
       <div><label for="sim-brinde">Preço do brinde (R$)</label><input id="sim-brinde" type="number" min="0" step="1"></div>
+      <div><label for="sim-cine">Preço do ingresso de cinema (R$)</label><input id="sim-cine" type="number" min="0" step="1"></div>
       <div><label for="sim-cel">Preço do celular (R$)</label><input id="sim-cel" type="number" min="0" step="100"></div>
+      <div><label for="sim-mt1">Preço da moto 32 km/h (R$)</label><input id="sim-mt1" type="number" min="0" step="100"></div>
+      <div><label for="sim-mt2">Preço da moto acima de 32 km/h (R$)</label><input id="sim-mt2" type="number" min="0" step="100"></div>
       <div><label for="sim-vol">Propostas com giro por mês</label><input id="sim-vol" type="number" min="0" step="10"></div>
     </div>
+    <h3 style="margin:20px 0 4px">Sorte dos grandes prêmios</h3>
+    <p class="mut small" style="margin:0 0 10px">Quanto maior a sorte, mais fácil o prêmio sair em cada giro. A quantidade é o teto do mês: quando ela acaba, o prêmio só volta no mês seguinte. Sorte 0 tira o prêmio da roleta.</p>
+    <div class="sorte" id="sorte"></div>
+    <div class="row" style="margin-top:12px"><button id="b-sorte" type="button">Salvar sorte e quantidades</button><span id="sorte-msg" class="mut small"></span></div>
     <div class="row" style="margin-top:12px"><button id="b-precos">Salvar preços</button><span id="sim-msg" class="mut small"></span></div>
     <div class="simres" id="sim-res"></div>
     <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Prêmio</th><th>Custo unitário</th><th>Chance final por proposta</th><th>A cada 1.000 propostas</th><th>Custo médio por proposta</th></tr></thead><tbody id="sim-tb"></tbody></table></div>
@@ -405,6 +418,6 @@ td select{padding:6px;font-size:14px;min-width:160px}
 </section>
 </main>
 
-<script src="app.js?v=202612141339"></script>
+<script src="app.js?v=202612221930"></script>
 </body>
 </html>

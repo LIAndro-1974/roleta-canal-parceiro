@@ -1,6 +1,6 @@
 # Roleta do Canal Parceiro · BB Consórcios
 
-App da campanha **Canal Parceiro: A Série — Temporada 1 (A Largada)**, de 02/01 a 31/03/2027.
+App da campanha **Parceiros: O Filme — Parte 1**, de 02/01 a 31/03/2027.
 O vendedor entra com a chave P, informa a proposta vendida na semana, responde a um quiz de 3 perguntas e gira a roleta.
 A administração (login F) valida propostas, acompanha o relatório, as fotos do cartaz e as chances da roleta.
 
@@ -16,11 +16,11 @@ A administração (login F) valida propostas, acompanha o relatório, as fotos d
 Toda regra que vale prêmio roda no banco, não no celular do vendedor:
 
 - uma proposta só gira uma vez;
-- só valem vendas da semana e dentro da temporada;
+- só valem vendas da semana e dentro da parte;
 - até 2 giros por semana;
 - quiz com 2 acertos em 3;
 - chances da roleta;
-- no máximo 1 celular por mês;
+- limite mensal dos grandes prêmios (padrão: 1 celular, 2 motos de 32 km/h, 2 motos acima de 32 km/h e 30 ingressos de cinema), ajustável no painel;
 - giro bônus da Constância;
 - habilitação para a foto do cartaz.
 
@@ -71,15 +71,15 @@ O painel de administração também tem o botão **Baixar backup completo**, que
 ### 4. Antes da estreia (02/01)
 
 1. Teste com 2 ou 3 vendedores e com o seu login F.
-2. Rode `supabase/reset.sql` para zerar os testes. Ele mantém as questões, as chances, a temporada e o administrador.
-3. No painel, confira a temporada (02/01/2027 a 31/03/2027) e as chances.
+2. Rode `supabase/reset.sql` para zerar os testes. Ele mantém as questões, as chances, os limites, a parte e o administrador.
+3. No painel, confira a parte (02/01/2027 a 31/03/2027) as chances e os limites.
 4. Publique o link no Material de Apoio junto com o regulamento.
 
 ## Pontos de atenção
 
 - **Quem é o vendedor:** o cadastro confia na chave P informada. Para evitar que alguém use a chave de outra pessoa, use a lista `chaves_autorizadas` e confira na validação do prêmio se o vendedor da proposta no NewCon é o mesmo do giro.
 - **Validação do prêmio:** antes de marcar "Validada – a entregar", confira na base o número da proposta, o vendedor, a data da venda e a 1ª parcela paga.
-- **Fotos do cartaz:** o backup diário não copia os arquivos de foto. Ao fim da temporada, baixe as fotos aprovadas em **Storage → cartaz**.
+- **Fotos do cartaz:** o backup diário não copia os arquivos de foto. Ao fim da parte, baixe as fotos aprovadas em **Storage → cartaz**.
 - **Senha esquecida (vendedor):** no app, "Esqueci minha senha" pede chave P, CPF e os 4 últimos dígitos do celular cadastrado. Após 5 tentativas erradas em 1 hora, a chave é bloqueada por 1 hora. Quem não conseguir pede ao gestor: em Administração → Constância do mês → "Senha provisória".
 - **Senha esquecida (administrador):** no Supabase, abra o SQL Editor do projeto e rode `update auth.users set encrypted_password = extensions.crypt('NovaSenha123', extensions.gen_salt('bf')) where email = 'f6250426@admin.roleta-canalparceiro.com.br';`, trocando `NovaSenha123` pela senha nova.
 - **Aparelho compartilhado:** a sessão fica só na aba do navegador. Ao fechar, o próximo acesso começa do zero. Há também o botão **Sair**.

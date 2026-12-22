@@ -8,7 +8,7 @@
 <meta name="description" content="Pré-estreia para o colegiado: responda o quiz e gire a roleta da campanha Parceiros: O Filme.">
 <meta property="og:title" content="Parceiros: O Filme · Gire a roleta">
 <meta property="og:description" content="Pré-estreia exclusiva para o colegiado. Responda o quiz e gire!">
-<meta property="og:image" content="https://liandro-1974.github.io/roleta-canal-parceiro/colegiado/preview.jpg">
+<meta property="og:image" content="https://liandro-1974.github.io/roleta-canal-parceiro/colegiado/preview.jpg?v=2">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -207,10 +207,14 @@ const PREMIOS=[
  {id:'again',label:'Gire de novo!',peso:12},
  {id:'l3000',label:'3.000 pontos Livelo',peso:7},
  {id:'cine',label:'Ingresso de cinema',peso:3},
- {id:'cel',label:'1 celular',peso:1}
+ {id:'cel',label:'1 celular',peso:1},
+ {id:'mt1',label:'Moto elétrica 32 km/h',peso:1},
+ {id:'mt2',label:'Moto elétrica acima de 32 km/h',peso:1}
 ];
-const SEGS=['l500','brinde','l1000','again','l500','l3000','brinde','l1000','cine','again','brinde','l1000','cel','l500','l3000','brinde','l1000','again','cine','brinde','l3000','l1000','l500','again'];
-const ROT={l500:'500 LIVELO',brinde:'BRINDE BBC',l1000:'1.000 LIVELO',again:'GIRE +1',l3000:'3.000 LIVELO',cine:'CINEMA',cel:'CELULAR'};
+// grandes prêmios: quantos saem por mês e a cor da casa
+const GPL={cel:1,mt1:2,mt2:2},GPC={cel:'#0a7d3b',mt1:'#f07c12',mt2:'#2563eb'};
+const SEGS=['l500','brinde','l1000','again','l500','l3000','mt1','l1000','cine','again','brinde','l1000','cel','l500','l3000','brinde','l1000','mt2','cine','brinde','l3000','l1000','l500','again'];
+const ROT={l500:'500 LIVELO',brinde:'BRINDE BBC',l1000:'1.000 LIVELO',again:'GIRE +1',l3000:'3.000 LIVELO',cine:'CINEMA',cel:'CELULAR',mt1:'MOTO 32 KM/H',mt2:'MOTO >32 KM/H'};
 const QUIZ=[
  {q:'O consórcio cobra juros?',o:['Sim, juros mensais sobre o crédito','Não. O principal custo é a taxa de administração','Só quem dá lance paga juros'],c:1,e:'No consórcio não há juros. O custo principal é a taxa de administração, somada ao fundo de reserva e ao seguro quando previstos no contrato.'},
  {q:'Como o consorciado é contemplado?',o:['Por sorteio ou por lance, nas assembleias','Por ordem de entrada no grupo','Quando paga metade do plano'],c:0,e:'A contemplação acontece nas assembleias do grupo, por sorteio ou por lance.'},
@@ -258,7 +262,7 @@ const embaralha=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 const SELOS=[[4,'Estrela do Filme'],[3,'Protagonista'],[2,'Em Cena'],[1,'Estreia']];
 const selo=n=>n>0?(SELOS.find(([min])=>n>=min)||SELOS[3])[1]:'';
 
-let nome='',giros=[],atual=null,quizSet=[],respostas=[],rot=0,extras=0,girando=false,celSaiu=false,cineN=0,ultimas=[];
+let nome='',giros=[],atual=null,quizSet=[],respostas=[],rot=0,extras=0,girando=false,gpN={},cineN=0,ultimas=[];
 try{nome=localStorage.getItem('pof-nome')||''}catch(e){}
 
 // ---------- roleta ----------
@@ -268,7 +272,7 @@ function desenha(){
  h+=`<g>${Array.from({length:24},(_,k)=>{const [x,y]=P(95.5,k*15+7.5);return `<circle class="lamp" cx="${x}" cy="${y}" r="1.9"/>`}).join('')}</g>`;
  SEGS.forEach((id,i)=>{
   const a0=i*st,a1=(i+1)*st,[x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(r0,a1),[x3,y3]=P(r0,a0);
-  const cor=id==='cel'?'#0a7d3b':(i%2?'#111111':'#c8102e');
+  const cor=GPC[id]||(i%2?'#111111':'#c8102e');
   h+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z" fill="${cor}" stroke="#d4af37" stroke-width=".6"/>`;
   const mid=a0+st/2,ym=cy-(R+r0)/2-2;
   h+=`<g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${ym}" transform="rotate(-90 ${cx} ${ym})" text-anchor="middle" dominant-baseline="central" font-family="Archivo" font-weight="800" font-size="${ROT[id].length>9?5.6:6.4}" fill="#fff" letter-spacing=".2">${esc(ROT[id])}</text></g>`;
@@ -278,7 +282,7 @@ function desenha(){
  $('wheel').innerHTML=h;
 }
 function sorteia(semAgain){
- const lista=PREMIOS.map((p,i)=>({i,w:(semAgain&&p.id==='again')||(p.id==='cel'&&celSaiu)||(p.id==='cine'&&cineN>=30)?0:p.peso}));
+ const lista=PREMIOS.map((p,i)=>({i,w:(semAgain&&p.id==='again')||(GPL[p.id]&&(gpN[p.id]||0)>=GPL[p.id])||(p.id==='cine'&&cineN>=30)?0:p.peso}));
  const tot=lista.reduce((a,b)=>a+b.w,0);let r=rnd()*tot;
  for(const x of lista){if((r-=x.w)<0)return x.i}return 0;
 }
@@ -341,13 +345,14 @@ async function girar(){
  $('res').textContent=p.label;$('res-txt').textContent='Parabéns!';
  if(!trilhaOk)[523,659,784,1047].forEach((f,k)=>som(f,.26,.16,k*.12));confete();
  $('b-girar').classList.add('hide');
- if(p.id==='cel')celSaiu=true;if(p.id==='cine')cineN++;
+ if(GPL[p.id])gpN[p.id]=(gpN[p.id]||0)+1;if(p.id==='cine')cineN++;
  giros.push({proposta:atual.num,premio:p.label,data:Date.now()});
  girando=false;setTimeout(()=>encerra(p),2200);
 }
 function encerra(p){
  $('fim-premio').textContent=p.label;
  $('fim-regra').textContent=(p.id==='cel'?'Na campanha, o celular é pago com uma cota de consórcio de Outros Bens Móveis quitada e contemplada, sem custo adicional para o vendedor, e entregue em até 60 dias. ':'')
+  +(p.id==='mt1'||p.id==='mt2'?'Na campanha, a moto elétrica é paga com uma cota de consórcio quitada e contemplada, sem custo adicional para o vendedor, e entregue em até 60 dias. ':'')
   +(p.id==='cine'?'Na campanha, o vendedor recebe um voucher de ingresso de cinema. ':'')
   +'Na campanha, o prêmio é liberado depois que a BB Consórcios validar a proposta e a 1ª parcela estiver paga. Aqui, é só de brincadeira.';
  $('fim-msg').textContent=TCHAU[Math.floor(rnd()*TCHAU.length)](nome||'Protagonista');
