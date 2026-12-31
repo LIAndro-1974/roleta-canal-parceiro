@@ -11,7 +11,7 @@ A administração (login F) valida propostas, acompanha o relatório, as fotos d
 | Telas (`index.html`, `app.js`, `config.js`) | GitHub Pages | Mostra as telas e chama o banco. Não guarda nada. |
 | Banco e regras (`supabase/schema.sql` e migrações `filme_2027_*`, guardadas no Supabase) | Supabase (região São Paulo) | Login, cadastros, propostas, quiz, **sorteio no servidor**, limites, cartaz e registro de todas as operações. |
 | Fotos do cartaz | Supabase Storage, pasta privada `cartaz` | Só o próprio vendedor e a administração acessam. |
-| Backup diário (`.github/workflows/backup-diario.yml`) | GitHub Actions | Todo dia às 03:00, exporta o banco inteiro, criptografa e guarda por 90 dias. |
+| Backup | Repositório privado `roleta-canal-parceiro-backup` | Duas vezes por dia, às 13h30 e às 22h30, exporta o banco inteiro, confere, criptografa e guarda sem prazo para apagar. |
 
 Toda regra que vale prêmio roda no banco, não no celular do vendedor:
 
@@ -39,7 +39,7 @@ As tabelas têm Row Level Security: o vendedor não lê nenhuma tabela, só rece
 
 ### 1. Supabase (cerca de 20 minutos)
 
-1. Crie o projeto na região **South America (São Paulo)** e escolha o plano **Pro** (backup diário automático de 7 dias, além do backup do GitHub).
+1. Crie o projeto na região **South America (São Paulo)** e escolha o plano **Pro** (não pausa por falta de uso e tem backup próprio de 7 dias).
 2. No **SQL Editor**, rode nesta ordem: `supabase/schema.sql`, `supabase/questoes.sql` (as 21 questões já validadas) e as migrações `filme_2027_1` a `filme_2027_3` (no Supabase, em **Database → Migrations**; também vão dentro do backup).
 3. Em **Authentication → Sign In / Providers**:
    - deixe só **Email** ligado;
@@ -53,21 +53,15 @@ As tabelas têm Row Level Security: o vendedor não lê nenhuma tabela, só rece
 
 ### 2. GitHub e link público (cerca de 10 minutos)
 
-1. Crie o repositório `roleta-canal-parceiro` na organização da empresa e envie todos os arquivos desta pasta, inclusive `.github/`.
+1. Crie o repositório `roleta-canal-parceiro` na organização da empresa e envie todos os arquivos desta pasta.
 2. Em **Settings → Pages**, publique a branch `main`, pasta `/ (root)`.
 3. O link fica `https://<organizacao>.github.io/roleta-canal-parceiro/`. **Esse é o link para o Material de Apoio do Portal Parceiro.**
 
 Se o repositório for privado, o GitHub Pages exige plano Team ou Enterprise. Também é possível deixar o repositório público: o código não tem nenhum segredo. A chave do `config.js` é pública por natureza, e os dados ficam protegidos pelas regras do banco.
 
-### 3. Backup diário
+### 3. Backup
 
-1. Em **Settings → Secrets and variables → Actions**, crie dois segredos:
-   - `SUPABASE_DB_URL`: a connection string do **Session pooler** (Supabase → Project Settings → Database), já com a senha do banco;
-   - `BACKUP_SENHA`: uma senha forte, guardada no cofre de senhas da equipe.
-2. Em **Actions → Backup diário do banco → Run workflow**, rode uma vez para testar.
-3. Cada execução gera o arquivo `roleta-backup-AAAA-MM-DD_HHMM.sql.gz.gpg`, que fica disponível por 90 dias na própria execução.
-4. Para abrir um backup: `gpg -d roleta-backup-....sql.gz.gpg | gunzip > backup.sql`.
-5. Para restaurar num banco novo: `psql "<connection string>" -f backup.sql`.
+A rotina, as senhas e as cópias ficam no repositório privado `roleta-canal-parceiro-backup`, e as instruções para abrir um backup estão no README de lá.
 
 O painel de administração também tem o botão **Baixar backup completo**, que gera um JSON na hora.
 
@@ -82,7 +76,7 @@ O painel de administração também tem o botão **Baixar backup completo**, que
 
 - **Quem é o vendedor:** o cadastro confia na chave P informada. Para evitar que alguém use a chave de outra pessoa, use a lista de chaves habilitadas e confira na validação do prêmio se o vendedor da proposta no NewCon é o mesmo do giro.
 - **Validação do prêmio:** antes de marcar "Validada – a entregar", confira na base o número da proposta, o vendedor, a data da venda e a 1ª parcela paga. O cartão **Conferência com o NewCon** faz isso a partir do relatório em CSV.
-- **Fotos do cartaz:** o backup diário não copia os arquivos de foto. Ao fim da parte, baixe as fotos aprovadas em **Storage → cartaz**.
+- **Fotos do cartaz:** o backup não copia os arquivos de foto. Ao fim da parte, baixe as fotos aprovadas em **Storage → cartaz**.
 - **Senha esquecida (vendedor):** no app, "Esqueci minha senha" pede chave P, CPF e os 4 últimos dígitos do celular cadastrado. Após 5 tentativas erradas em 1 hora, a chave é bloqueada por 1 hora. Quem não conseguir pede ao gestor: em Administração → Constância do mês → "Senha provisória".
 - **Senha esquecida (administrador):** no Supabase, abra o SQL Editor do projeto e rode `update auth.users set encrypted_password = extensions.crypt('NovaSenha123', extensions.gen_salt('bf')) where email = 'f6250426@admin.roleta-canalparceiro.com.br';`, trocando `NovaSenha123` pela senha nova.
 - **Aparelho compartilhado:** a sessão fica só na aba do navegador. Ao fechar, o próximo acesso começa do zero. Há também o botão **Sair**.
