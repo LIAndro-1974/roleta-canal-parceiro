@@ -133,7 +133,8 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
       <div><label for="c-email">E-mail</label><input id="c-email" type="email" required autocomplete="email"></div>
       <div><label for="c-parc">Empresa parceira</label><input id="c-parc" required></div>
     </div>
-    <label class="row" style="font-weight:400"><input id="c-ok" type="checkbox" required style="width:auto"> Li e aceito o regulamento e autorizo o uso dos meus dados para gestão e auditoria da campanha (LGPD).</label>
+    <div class="regbox"><div><b id="reg-tit">Regulamento dos vendedores</b><span class="mut small" id="reg-rot"></span></div><button type="button" class="ghost" data-reg>Ler o regulamento</button></div>
+    <label class="row" style="font-weight:400;flex-wrap:nowrap;align-items:flex-start"><input id="c-ok" type="checkbox" required style="width:auto;flex:none;margin-top:6px"> <span>Li e aceito o regulamento<span id="reg-ace"></span> e autorizo o uso dos meus dados para gestão e auditoria da campanha (LGPD).</span></label>
     <p id="cad-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit">Salvar cadastro</button></div>
   </form>
@@ -158,6 +159,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
     <div><h2 id="gs-t">Giros premiados de hoje</h2><p class="mut" id="gs-s">Carregando o saldo…</p></div>
     <p id="bloq" class="alerta hide" style="grid-column:1/-1"></p>
     <p class="mut small regra">Quem chega primeiro, gira primeiro. A roleta funciona das 8h às 22h, no horário de Brasília, e trava quando o lote do dia acaba.</p>
+    <p style="grid-column:1/-1;margin-top:10px"><button type="button" class="ghost" data-reg>Ver o regulamento</button></p>
   </div>
     <div class="card">
     <h2 id="ola">Nova proposta vendida</h2>
@@ -488,6 +490,13 @@ td select{padding:6px;font-size:14px;min-width:160px}
 </section>
 </main>
 
-<script src="app.js?v=202612318"></script>
+<style>
+.regbox{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:12px 14px;margin:16px 0 6px;background:#0b1640}.regbox span{display:block}
+#reg{width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden}#reg::backdrop{background:#03081fcc}
+#reg[open]{display:flex;flex-direction:column}#reg header,#reg footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;background:#0b1640;flex:none}#reg header{border-bottom:1px solid var(--line)}#reg footer{border-top:1px solid var(--line);justify-content:flex-end}#reg header p{margin:0;font-weight:900}#reg header span{display:block;font-weight:400}
+#reg-corpo{overflow:auto;padding:8px 20px 24px;flex:1 1 auto;outline-offset:-3px}#reg-corpo h2{font-size:24px;margin-top:12px}#reg-corpo h3{margin-top:26px}#reg-corpo .scroll{overflow-x:auto}#reg-corpo td,#reg-corpo th{white-space:nowrap}
+</style>
+<dialog id="reg" aria-labelledby="reg-nome"><header><p><b id="reg-nome">Regulamento</b><span class="mut small" id="reg-ver"></span></p></header><div id="reg-corpo" tabindex="0"></div><footer><p id="reg-err" class="err hide"></p><a id="reg-pdf" class="hide" style="color:var(--acc);font-weight:800;padding:10px">Baixar o PDF</a><button type="button" id="reg-x">Fechar</button></footer></dialog>
+<script src="app.js?v=202612319"></script>
 </body>
 </html>

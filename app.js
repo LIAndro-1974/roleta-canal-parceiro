@@ -215,10 +215,24 @@ $('f-entrar').addEventListener('submit', async e => { e.preventDefault();
 });
 async function carregaPainel() { await carregaCampanha(); painel = await rpc('meu_painel'); perfil = painel.vendedor; diaServidor = painel.hoje || diaServidor; saldo = painel.saldo; if (painel.temporada) temp = painel.temporada; atualizaCabecalho(); }
 async function entrouVendedor() { limpaLogins(); $('nsair').classList.remove('hide'); await carregaPainel(); perfil ? home() : preencheCad(); }
+// ---------- regulamento: texto na tela e o mesmo PDF para baixar, sempre na versão vigente do servidor ----------
+let reg = null;
+async function pegaReg() { const { data, error } = await sb.rpc('regulamento'); if (error) throw new Error(error.message); if (data.erro) throw Object.assign(new Error(data.erro), { negocio: true });
+  if (!reg || reg.versao !== data.versao) reg = data; $('reg-tit').textContent = reg.titulo; $('reg-rot').textContent = reg.rotulo; $('reg-ace').textContent = ` (${reg.rotulo.toLowerCase()})`; return reg; }
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function abreReg() { msg('reg-err', ''); $('reg-corpo').textContent = 'Carregando…'; $('reg-pdf').classList.add('hide'); if (!$('reg').open) $('reg').showModal();
+  try { const r = await pegaReg(); $('reg-nome').textContent = r.titulo; $('reg-ver').textContent = r.rotulo;
+    if (!r.html) { const f = await fetch('regulamento/' + r.arquivo); if (!f.ok) throw new Error('arquivo'); const x = new Uint8Array(await f.arrayBuffer());
+      const k = await crypto.subtle.importKey('raw', b64(r.chave), 'AES-GCM', false, ['decrypt']), d = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: x.slice(0, 12) }, k, x.slice(12))));
+      r.html = d.html; r.url = URL.createObjectURL(new Blob([b64(d.pdf)], { type: 'application/pdf' })); }
+    $('reg-corpo').innerHTML = r.html; $('reg-corpo').scrollTop = 0; $('reg-pdf').href = r.url; $('reg-pdf').download = r.pdf_nome; $('reg-pdf').classList.remove('hide');
+  } catch (e) { $('reg-corpo').textContent = ''; msg('reg-err', erroTxt(e)); } }
+document.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', abreReg)); $('reg-x').addEventListener('click', () => $('reg').close());
 $('f-cad').addEventListener('submit', async e => { e.preventDefault();
-  try { await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value });
+  try { const vista = reg?.versao; await pegaReg(); if (vista !== reg.versao) { $('c-ok').checked = false; throw Object.assign(new Error('O regulamento tem uma versão nova. Leia e aceite para continuar.'), { negocio: true }); }
+    await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value, p_regulamento: reg.versao });
     await carregaPainel(); msg('cad-err', ''); home(); } catch (err) { msg('cad-err', erroTxt(err)); } });
-function preencheCad() { if (perfil) { $('c-nome').value = perfil.nome || ''; $('c-apelido').value = perfil.apelido || ''; $('c-cel').value = perfil.celular || ''; $('c-email').value = perfil.email || ''; $('c-parc').value = perfil.parceiro || ''; $('c-cpf').value = ''; $('c-cpf').required = false; $('cad-tit').textContent = 'Atualize seu cadastro'; } ['c-nome','c-cpf'].forEach(i => $(i).disabled = !!perfil); $('c-ok').checked = false; show('v-cad'); }
+function preencheCad() { if (perfil) { $('c-nome').value = perfil.nome || ''; $('c-apelido').value = perfil.apelido || ''; $('c-cel').value = perfil.celular || ''; $('c-email').value = perfil.email || ''; $('c-parc').value = perfil.parceiro || ''; $('c-cpf').value = ''; $('c-cpf').required = false; $('cad-tit').textContent = 'Atualize seu cadastro'; } ['c-nome','c-cpf'].forEach(i => $(i).disabled = !!perfil); $('c-ok').checked = false; msg('cad-err', ''); show('v-cad'); pegaReg().catch(e => msg('cad-err', erroTxt(e))); }
 $('b-editar').addEventListener('click', preencheCad);
 
 $('f-prop').addEventListener('submit', async e => { e.preventDefault();
