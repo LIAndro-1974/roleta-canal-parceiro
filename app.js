@@ -483,7 +483,7 @@ function leCsv(t) { t = t.replace(/^\ufeff/, ''); const cab = t.split(/\r?\n/)[0
     else if (c === '"') asp = true; else if (c === d) l.push(''); else if (c === '\n') { out.push(l); l = ['']; } else if (c !== '\r') l[l.length-1] += c; }
   out.push(l); return out.filter(x => x.some(y => y.trim())); }
 const semAc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-function dataIso(s) { let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s.trim()); if (m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`; m = /^(\d{4}-\d{2}-\d{2})/.exec(s.trim()); return m ? m[1] : null; }
+function dataIso(s) { let m = /^(\d{1,2})\/(\d{1,2})\/(\d{2})(?!\d)/.exec(s.trim()); if (m) return `20${m[3]}-${pad(m[2])}-${pad(m[1])}`; m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s.trim()); if (m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`; m = /^(\d{4}-\d{2}-\d{2})/.exec(s.trim()); return m ? m[1] : null; }
 const NC_T = { ok: 'Confere', parcela: 'Aguarda a 1ª parcela', analise: 'Em análise', irregular: 'Irregular: bloqueia o vendedor', falta: 'Não está no arquivo' }, NC_O = ['irregular','analise','falta','parcela','ok'];
 function mostraNc(r) { $('nc-res').textContent = `${nf(r.conferem)} conferem · ${nf(r.sem_parcela)} aguardam a 1ª parcela · ${nf(r.em_analise)} em análise · ${nf(r.irregulares)} irregulares · ${nf(r.nao_encontradas.length)} não estão no arquivo`;
   const l = [...r.linhas, ...r.nao_encontradas.map(x => ({ ...x, classe: 'falta', motivo: `Giro de ${ddmm(isoLocal(x.dia))}. Continua aguardando.` }))].sort((x, y) => NC_O.indexOf(x.classe) - NC_O.indexOf(y.classe));
@@ -493,14 +493,28 @@ const NC_C = [['p','Proposta',c => /proposta/.test(c)],['d','Data de adesão',c 
   ['f','CPF do vendedor',c => /cpf/.test(c) && /vend/.test(c), c => /cpf/.test(c) && !/client|consorciad|titular|comprador/.test(c)],['g','1ª parcela paga',c => /parcela/.test(c) && /pag|quit/.test(c), c => /pag|quit|parcela/.test(c)]];
 let ncTab = null;
 const limpaNc = () => { ncLinhas = null; $('b-nc').classList.add('hide'); ['nc-res','nc-col','nc-msg'].forEach(i => $(i).textContent = ''); $('nc-tb').innerHTML = ''; };
-$('nc-arq').addEventListener('change', async () => { const f = $('nc-arq').files[0]; limpaNc(); ncTab = null; $('nc-map').classList.add('hide'); if (!f) return;
-  try { const buf = await f.arrayBuffer(); let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder('windows-1252').decode(buf); }
-    if (t.startsWith('PK')) throw Object.assign(new Error('Este arquivo é uma planilha do Excel. Abra, use Salvar como e escolha CSV.'), { negocio: true });
-    const L = leCsv(t), cab = L[0].map(semAc); if (L.length < 2) throw Object.assign(new Error('O arquivo não tem linhas de vendas.'), { negocio: true });
-    ncTab = L; $('nc-sel').innerHTML = NC_C.map(([k, n, ...rs]) => { let s = -1; for (const re of rs) { s = cab.findIndex(re); if (s >= 0) break; }
-      return `<div><label for="nc-${k}">${n}</label><select id="nc-${k}"><option value="-1">Não tem no arquivo</option>${L[0].map((c, i) => `<option value="${i}"${i === s ? ' selected' : ''}>${esc(c || 'Coluna ' + (i+1))}</option>`).join('')}</select></div>`; }).join('');
-    $('nc-map').classList.remove('hide');
-  } catch (e) { $('nc-col').textContent = e.negocio ? e.message : 'Não foi possível ler o arquivo. Confira se é um CSV.'; } });
+const cpfOk = v => { const d = String(v).replace(/\D/g, '').padStart(11, '0'); if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false; const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += d[i]*(n + 1 - i); return s*10 % 11 % 10; }; return dv(9) == d[9] && dv(10) == d[10]; };
+const PAGO = /^(s|sim|pag[ao]|1|x|true|quitad[ao])$/;
+// base colada sem títulos: reconhece cada coluna pelo conteúdo
+function achaPorConteudo(L) { const am = L.slice(0, 200), n = Math.max(...am.map(l => l.length)), taxa = (i, t) => { const c = am.map(l => String(l[i] || '').trim()).filter(Boolean); return c.length ? c.filter(t).length/c.length : 0; }, usa = {}, livre = i => !Object.values(usa).includes(i);
+  const pega = (k, t, min) => { let m = min, q = -1; for (let i = 0; i < n; i++) { const x = livre(i) ? taxa(i, t) : 0; if (x >= m && (q < 0 || x > m)) { m = x; q = i; } } if (q >= 0) usa[k] = q; };
+  pega('d', v => !!dataIso(v), .8); pega('c', v => /^P\d{7}$/i.test(v), .8); pega('f', v => /^[\d.\-\/]{9,14}$/.test(v) && cpfOk(v), .8); pega('g', v => /^(s|sim|n|nao|x|true|false|(nao )?(pag|quitad)[ao]|pendente|em aberto|aberto)$/.test(semAc(v)) || !!dataIso(v), .8); pega('p', v => /^[\d.\-\/]{4,20}$/.test(v), .8); return usa; }
+function lerNc(t) { limpaNc(); ncTab = null; $('nc-map').classList.add('hide'); if (!t.trim()) return;
+  try { if (t.startsWith('PK')) throw Object.assign(new Error('Este arquivo é uma planilha do Excel. Copie as colunas e cole acima, ou salve como CSV.'), { negocio: true });
+    let L = leCsv(t); const titulo = !L[0].some(c => dataIso(c) || /^P\d{7}$/i.test(c.trim()) || /^[\d.\-\/]{6,}$/.test(c.trim())), cab = L[0].map(semAc), usa = titulo ? {} : achaPorConteudo(L);
+    if (titulo) { const ocup = []; for (const k of ['p','d','f','g','c']) { const [, , ...rs] = NC_C.find(x => x[0] === k); for (const re of rs) { const s = cab.findIndex((c, i) => !ocup.includes(i) && re(c)); if (s >= 0) { usa[k] = s; ocup.push(s); break; } } } if (L.length < 2) throw Object.assign(new Error('Só encontrei os títulos, sem nenhuma venda.'), { negocio: true }); }
+    else L = [Array.from({ length: Math.max(...L.map(l => l.length)) }, (_, i) => { const ex = (L.find(l => (l[i] || '').trim()) || [])[i] || ''; return `Coluna ${i+1} (${ex.trim().slice(0, 18)})`; }), ...L];
+    ncTab = L; $('nc-sel').innerHTML = NC_C.map(([k, n]) => `<div><label for="nc-${k}">${n}</label><select id="nc-${k}"><option value="-1">Não encontrei</option>${L[0].map((c, i) => `<option value="${i}"${i === usa[k] ? ' selected' : ''}>${esc(c || 'Coluna ' + (i+1))}</option>`).join('')}</select></div>`).join('');
+    $('nc-map').classList.remove('hide'); if (NC_C.every(([k]) => usa[k] >= 0)) $('b-nc-ver').click(); else $('nc-col').textContent = 'Não reconheci todas as colunas. Escolha acima as que faltam e clique em Conferir.';
+  } catch (e) { $('nc-col').textContent = e.negocio ? e.message : 'Não foi possível ler os dados. Confira se copiou as colunas certas.'; } }
+$('nc-arq').addEventListener('change', async () => { const f = $('nc-arq').files[0]; $('nc-txt').value = ''; if (!f) return lerNc(''); const buf = await f.arrayBuffer(); let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder('windows-1252').decode(buf); } lerNc(t); });
+let ncEsp = null; $('nc-txt').addEventListener('input', () => { clearTimeout(ncEsp); $('nc-arq').value = ''; ncEsp = setTimeout(() => lerNc($('nc-txt').value), 400); });
+// base grande: lê direto da área de transferência e mostra só o começo, para a tela não travar
+$('nc-txt').addEventListener('paste', e => { const t = e.clipboardData?.getData('text/plain') || ''; if (t.length < 60000) return; e.preventDefault(); clearTimeout(ncEsp); $('nc-arq').value = '';
+  const l = t.split(/\r?\n/); $('nc-txt').value = l.slice(0, 6).join('\n') + `\n… ${nf(l.filter(x => x.trim()).length)} linhas coladas`; setTimeout(() => lerNc(t), 30); });
+$('b-nc-limpa').addEventListener('click', () => { $('nc-txt').value = ''; $('nc-arq').value = ''; lerNc(''); });
+const aba = n => { $('v-admin').dataset.aba = n; ['painel','validar'].forEach(x => $('aba-' + x).setAttribute('aria-selected', x === n)); };
+['painel','validar'].forEach(x => $('aba-' + x).addEventListener('click', () => aba(x)));
 $('nc-sel').addEventListener('change', limpaNc);
 $('b-nc-ver').addEventListener('click', async () => { if (!ncTab) return; limpaNc(); const I = Object.fromEntries(NC_C.map(([k]) => [k, +$('nc-' + k).value]));
   if (I.p < 0 || I.d < 0) return $('nc-col').textContent = 'Escolha pelo menos as colunas de proposta e de data de adesão.';
@@ -508,14 +522,16 @@ $('b-nc-ver').addEventListener('click', async () => { if (!ncTab) return; limpaN
   const v = [], vz = (l, k) => I[k] >= 0 ? String(l[I[k]] || '').trim() : ''; let ruins = 0;
   for (const l of ncTab.slice(1)) { const p = vz(l, 'p').replace(/\D/g, ''), d = dataIso(vz(l, 'd')); if (!p || !d) { ruins++; continue; }
     const c = vz(l, 'c'), m = /^P?(\d{1,7})$/i.exec(c) || /\bP(\d{7})\b/i.exec(c), f = vz(l, 'f').replace(/\D/g, ''), g = vz(l, 'g');
-    v.push({ proposta: p, data_adesao: d, chave_p: m ? 'P' + m[1].padStart(7, '0') : '', cpf: f.length >= 8 && f.length <= 11 ? f.padStart(11, '0') : '', parcela_paga: /^(s|sim|pag[ao]|1|x|true|quitad[ao])$/.test(semAc(g)) || !!dataIso(g) }); }
+    v.push({ proposta: p, data_adesao: d, chave_p: m ? 'P' + m[1].padStart(7, '0') : '', cpf: f.length >= 8 && f.length <= 11 ? f.padStart(11, '0') : '', parcela_paga: PAGO.test(semAc(g)) || !!dataIso(g) }); }
   if (!v.length) return $('nc-col').textContent = 'Nenhuma linha com proposta e data válidas. Confira as colunas escolhidas.';
   const falta = NC_C.filter(([k]) => I[k] < 0).map(([, n]) => n); $('nc-col').textContent = `Li ${nf(v.length)} linhas${ruins ? `, ${nf(ruins)} ignoradas sem proposta ou data` : ''}.${falta.length ? ` Sem ${falta.join(' e ')}, nenhum prêmio será validado.` : ''}`;
   $('b-nc-ver').disabled = true;
-  try { const r = await rpc('admin_newcon', { p_linhas: v, p_aplicar: false }); mostraNc(r); ncLinhas = v; $('b-nc').classList.toggle('hide', !r.linhas.length); if (r.irregulares) $('nc-msg').textContent = `Atenção: ${nf(r.irregulares)} giro(s) serão desclassificados e os vendedores, bloqueados.`; }
+  // só saem do navegador as vendas que têm giro na campanha
+  try { await carregaAdm(); renderAdm(); const tem = new Set(A.giros.map(g => g.proposta)); let env = v.filter(x => tem.has(x.proposta.replace(/^0+/, ''))); $('nc-col').textContent += ` ${nf(env.length)} têm giro na campanha.`; if (!env.length) env = [{ proposta: '0', data_adesao: '2027-01-04' }];
+    const r = await rpc('admin_newcon', { p_linhas: env, p_aplicar: false }); mostraNc(r); ncLinhas = env; $('b-nc').classList.toggle('hide', !r.linhas.length); if (r.irregulares) $('nc-msg').textContent = `Atenção: ${nf(r.irregulares)} giro(s) serão desclassificados e os vendedores, bloqueados.`; }
   catch (e) { $('nc-col').textContent = erroTxt(e); } $('b-nc-ver').disabled = false; });
 $('b-nc').addEventListener('click', async () => { if (!ncLinhas) return; $('b-nc').disabled = true;
-  try { const r = await rpc('admin_newcon', { p_linhas: ncLinhas, p_aplicar: true }); mostraNc(r); $('nc-msg').textContent = 'Conferência gravada.'; $('b-nc').classList.add('hide'); ncLinhas = null; await carregaAdm(); renderAdm(); } catch (e) { $('nc-msg').textContent = erroTxt(e); } $('b-nc').disabled = false; });
+  try { const r = await rpc('admin_newcon', { p_linhas: ncLinhas, p_aplicar: true }); mostraNc(r); $('nc-msg').textContent = 'Conferência gravada. Os prêmios validados já estão em "a entregar".'; $('nc-txt').value = ''; $('nc-arq').value = ''; $('b-nc').classList.add('hide'); ncLinhas = null; await carregaAdm(); renderAdm(); } catch (e) { $('nc-msg').textContent = erroTxt(e); } $('b-nc').disabled = false; });
 $('b-ch').addEventListener('click', async () => { const l = $('ch-txt').value.split(/\n/).map(x => x.split(/[;\t,]/)).filter(x => x[0].trim()).map(x => ({ chave_p: x[0].trim().toUpperCase(), parceiro: (x[1] || '').trim() })), ruins = l.filter(x => !reChaveP.test(x.chave_p));
   if (!l.length) return $('ch-msg').textContent = 'Cole pelo menos uma chave.'; if (ruins.length) return $('ch-msg').textContent = 'Chave inválida: ' + ruins.slice(0, 3).map(x => x.chave_p).join(', ');
   try { const r = await rpc('admin_chaves', { p_linhas: l }); $('ch-msg').textContent = `${r.total} chaves habilitadas no total.`; $('ch-txt').value = ''; await carregaAdm(); renderAdm(); } catch (e) { $('ch-msg').textContent = erroTxt(e); } });
