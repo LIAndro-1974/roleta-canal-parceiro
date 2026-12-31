@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e controlar o estoque de prêmios. Visual de pôster de cinema, azul-marinho com amarelo.">
 <script src="assets/supabase-2.45.4.js"></script>
-<script src="config.js?v=202612311"></script>
+<script src="config.js?v=202612312"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -374,9 +374,10 @@ td select{padding:6px;font-size:14px;min-width:160px}
   </div>
   <div class="card">
     <h2>Conferência com o NewCon</h2>
-    <p class="mut">Envie o relatório do NewCon em CSV. O servidor cruza proposta, vendedor e data de adesão. Primeiro você vê o resultado; só depois confirma.</p>
-    <p class="mut small">Colunas procuradas: proposta, data de adesão, chave P do vendedor e 1ª parcela paga (sim ou não). Em planilha do Excel, use Salvar como CSV.</p>
-    <input id="nc-arq" type="file" accept=".csv,.txt,text/csv">
+    <p class="mut">O prêmio só é validado quando os cinco itens batem: <b>proposta, chave P, CPF do vendedor, data e pagamento da 1ª parcela</b>. Primeiro você vê o resultado; só depois confirma.</p>
+    <p class="mut small">Envie o relatório em CSV (no Excel, use Salvar como CSV). Se faltar um dado, ou se o CPF for diferente, o giro fica em análise, sem bloqueio.</p>
+    <input id="nc-arq" type="file" accept=".csv,.txt,text/csv" aria-label="Relatório do NewCon">
+    <div id="nc-map" class="hide"><p style="font-weight:700;margin:14px 0 0">Confira qual coluna do arquivo é cada item:</p><div class="grid2" id="nc-sel"></div><div class="row" style="margin-top:12px"><button class="ghost" id="b-nc-ver">Conferir</button></div></div>
     <p id="nc-col" class="mut small"></p><p id="nc-res" style="font-weight:700"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Proposta</th><th>Vendedor</th><th>Prêmio</th><th>Resultado</th><th>Motivo</th></tr></thead><tbody id="nc-tb"></tbody></table></div>
     <div class="row" style="margin-top:12px"><button id="b-nc" class="hide">Confirmar e gravar</button><span id="nc-msg" class="mut small"></span></div>
@@ -397,7 +398,7 @@ td select{padding:6px;font-size:14px;min-width:160px}
     </div>
     <div class="scroll" style="margin-top:12px">
       <table class="stack"><thead><tr><th>Giro</th><th>Vendedor</th><th>Chave P</th><th>CPF</th><th>Parceiro</th><th>Proposta</th><th>Venda</th><th>Segmento</th><th>Crédito</th><th>Quiz</th><th>Prêmio</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
-    </div><p id="tb-n" class="mut small"></p>
+    </div><p id="tb-n" class="mut small"></p><div id="just" class="alerta hide"><p id="just-t" style="margin:0 0 8px"></p><input id="just-x" maxlength="500" placeholder="Justificativa (fica na auditoria)" aria-label="Justificativa"><div class="row" style="margin-top:10px"><button id="b-just">Validar por exceção</button><button class="ghost" id="b-just-n">Cancelar</button></div></div>
     <p class="mut small">Entregue o prêmio só depois de conferir a proposta na base e a 1ª parcela paga. As cartas de crédito saem de cota contratada em nome do vendedor, contemplada e quitada. Recusada (cota cancelada ou não confirmada) devolve o prêmio ao estoque. Irregular (proposta fictícia, de outro vendedor ou com adesão no NewCon fora da semana) também devolve o prêmio e bloqueia o vendedor até o próximo filme; se ele repetir em outro filme, sai da campanha.</p>
   </div>
   <div class="card">
@@ -436,6 +437,6 @@ td select{padding:6px;font-size:14px;min-width:160px}
 </section>
 </main>
 
-<script src="app.js?v=202612311"></script>
+<script src="app.js?v=202612312"></script>
 </body>
 </html>
