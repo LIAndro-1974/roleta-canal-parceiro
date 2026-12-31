@@ -364,6 +364,20 @@ $('b-cod').addEventListener('click', async () => { const b = $('b-cod'); if (b.d
   delete b.dataset.confirmar; b.textContent = 'Gerar código de recuperação';
   try { const r = await rpc('admin_codigo'); $('cod-novo').textContent = r.codigo; $('cod-novo').classList.remove('hide'); $('cod-msg').textContent = 'Guarde agora: ele não aparece de novo.'; } catch (e) { $('cod-msg').textContent = erroTxt(e); } });
 
+// ---------- equipe de administradores (as regras são do servidor: aqui só aparece o que ele devolver) ----------
+async function carregaEquipe() { $('eq').classList.add('hide'); $('eq-cod').classList.add('hide'); $('eq-cod-c').textContent = ''; msg('eq-msg', '');
+  try { const r = await rpc('admin_equipe'); if (r.principal) { pintaEquipe(r.lista); $('eq').classList.remove('hide'); } } catch (e) {} }
+function pintaEquipe(l) { $('tb-eq').innerHTML = l.map(p => `<tr><td data-l="Nome">${esc(p.nome || 'Você')}</td><td data-l="Login">${esc(p.login)}</td><td data-l="Situação">${p.principal ? 'Administrador principal' : !p.ativo ? '<span class="err">Bloqueado</span>' : p.pendente ? 'Falta criar a senha' : '<span class="okmsg">Com acesso</span>'}</td><td data-l="Último acesso">${p.entrou ? dt(p.entrou) : '—'}</td><td data-l="Ações">${p.principal ? '' : `<span class="row" style="gap:8px">${p.ativo ? `<button type="button" class="ghost" data-eq="cod" data-login="${esc(p.login)}" data-nome="${esc(p.nome)}">Gerar novo código</button>` : ''}<button type="button" class="ghost" data-eq="${p.ativo ? 'bloq' : 'lib'}" data-login="${esc(p.login)}">${p.ativo ? 'Bloquear' : 'Liberar'}</button></span>`}</td></tr>`).join(''); }
+const mostraCodEq = (nome, c) => { $('eq-cod-n').textContent = nome; $('eq-cod-c').textContent = c; $('eq-cod').classList.remove('hide'); };
+const listaEq = async () => { const r = await rpc('admin_equipe'); pintaEquipe(r.lista || []); };
+$('f-eq').addEventListener('submit', async e => { e.preventDefault(); const login = $('eq-login').value.trim().toUpperCase(), nome = $('eq-nome').value.trim(); msg('eq-msg', ''); $('eq-cod').classList.add('hide');
+  if (!reLogin.test(login)) return msg('eq-msg', 'Login inválido: use F seguido de 7 números.');
+  $('b-eq').disabled = true; try { const r = await rpc('admin_equipe_incluir', { p_login: login, p_nome: nome }); $('f-eq').reset(); mostraCodEq(nome, r.codigo); await listaEq(); } catch (err) { msg('eq-msg', erroTxt(err)); } $('b-eq').disabled = false; });
+$('tb-eq').addEventListener('click', async e => { const b = e.target.closest('button[data-eq]'); if (!b) return; const k = b.dataset.eq;
+  if (k !== 'lib' && b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = k === 'bloq' ? 'Confirmar bloqueio' : 'Confirmar: o anterior deixa de valer'; return; }
+  b.disabled = true; msg('eq-msg', ''); $('eq-cod').classList.add('hide');
+  try { if (k === 'cod') { const r = await rpc('admin_equipe_codigo', { p_login: b.dataset.login }); mostraCodEq(b.dataset.nome, r.codigo); } else await rpc('admin_equipe_acesso', { p_login: b.dataset.login, p_ativo: k === 'lib' }); await listaEq(); } catch (err) { b.disabled = false; msg('eq-msg', erroTxt(err)); } });
+
 // ---------- administração ----------
 $('f-login').addEventListener('submit', async e => { e.preventDefault();
   const login = $('l-user').value.trim().toUpperCase(), senha = $('l-pass').value;
@@ -398,7 +412,7 @@ $('b-cad').addEventListener('click', async () => { const b = $('b-cad'), liberar
 $('b-camp').addEventListener('click', async () => { const b = $('b-camp'), abrir = !campanha.liberada;
   if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = abrir ? 'Confirmar: ABRIR agora' : 'Confirmar: FECHAR agora'; $('camp-msg').textContent = abrir ? 'Os giros serão liberados para todos os vendedores.' : 'Os giros param na hora para todos os vendedores.'; return; }
   b.disabled = true; try { await rpc('admin_campanha', { p_aberta: abrir }); await carregaCampanha(); renderCamp(); renderCad(); await carregaAdm(); renderAdm(); } catch (e) { $('camp-msg').textContent = erroTxt(e); } b.disabled = false; });
-async function entraAdmin() { limpaLogins(); await carregaCampanha(); renderCamp(); renderCad(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados. Atualize a página.'; return; } const s = $('t-f'); s.innerHTML = A.filmes.map(f => `<option value="${f.n}">${esc(f.nome)}</option>`).join(''); s.value = temp.n; periodoRl(); renderAdm(); }
+async function entraAdmin() { limpaLogins(); await carregaCampanha(); renderCamp(); renderCad(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); carregaEquipe(); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados. Atualize a página.'; return; } const s = $('t-f'); s.innerHTML = A.filmes.map(f => `<option value="${f.n}">${esc(f.nome)}</option>`).join(''); s.value = temp.n; periodoRl(); renderAdm(); }
 STATUS.forEach(s => $('flt').insertAdjacentHTML('beforeend', `<option>${esc(s)}</option>`));
 function renderAdm() {
   const V = id => A.vend[id] || {}, f = $('flt').value, b = $('busca').value.trim().toLowerCase(), todos = A.giros.filter(g => { if (f && g.status !== f) return false; if (!b) return true; const v = V(g.vendedor); return [v.nome, v.apelido, v.chave_p, v.cpf, v.parceiro, g.proposta].some(x => String(x || '').toLowerCase().includes(b)); }), rows = todos.slice(0, 200), cont = s => A.giros.filter(g => g.status === s).length;
@@ -652,7 +666,7 @@ function limpaLogins() { ['e-chave','e-senha','e-conf','l-user','l-pass'].forEac
 
 // ---------- rotas ----------
 async function sair() { try { if (papel === 'admin') await rpc('admin_registro', { p_tipo: 'Logout', p_detalhe: 'Saída do painel' }); } catch (e) {}
-  await sb.auth.signOut(); limpaLogins(); $('cod-novo').textContent = ''; $('cod-novo').classList.add('hide'); $('cod-msg').textContent = ''; papel = null; adm = null; painel = null; perfil = null; atual = null; fim = false; $('nsair').classList.add('hide'); location.hash = '#vendedor'; rota(); }
+  await sb.auth.signOut(); limpaLogins(); $('cod-novo').textContent = ''; $('cod-novo').classList.add('hide'); $('cod-msg').textContent = ''; $('eq').classList.add('hide'); $('eq-cod-c').textContent = ''; $('tb-eq').innerHTML = ''; papel = null; adm = null; painel = null; perfil = null; atual = null; fim = false; $('nsair').classList.add('hide'); location.hash = '#vendedor'; rota(); }
 function rota() {
   if (teste) return fechaTeste(location.hash === '#sair');
   const h = location.hash;

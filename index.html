@@ -339,24 +339,24 @@ body.modo-roleta #v-roda{padding:12px}
 
     <p id="login-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit" id="b-login">Entrar</button></div>
-    <p style="margin:14px 0 0"><a href="#" id="l-esqueci-adm" style="color:var(--acc);font-weight:700">Esqueci minha senha</a></p>
+    <p style="margin:14px 0 0"><a href="#" id="l-esqueci-adm" style="color:var(--acc);font-weight:700">Primeiro acesso ou esqueci minha senha</a></p>
   </form>
 </section>
 
 <!-- RECUPERAR SENHA DO ADMINISTRADOR -->
 <section id="v-rec-adm" class="card hide" style="max-width:520px;margin-inline:auto">
-  <h2>Recuperar senha do administrador</h2>
+  <h2>Criar ou recuperar a senha</h2>
   <form id="f-ra" autocomplete="off">
-    <p class="mut">Use o seu código de recuperação. Ele vale uma vez só.</p>
+    <p class="mut">Use o seu código de primeiro acesso ou de recuperação. Ele vale uma vez só.</p>
     <label for="ra-login">Login</label><input id="ra-login" required placeholder="F0000000" maxlength="8" autocapitalize="characters">
-    <label for="ra-cod">Código de recuperação</label><input id="ra-cod" required placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" autocapitalize="characters">
+    <label for="ra-cod">Código</label><input id="ra-cod" required placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" autocapitalize="characters">
     <label for="ra-senha">Nova senha</label><input id="ra-senha" type="password" required autocomplete="new-password">
     <label for="ra-conf">Confirme a nova senha</label><input id="ra-conf" type="password" required autocomplete="new-password">
     <p class="mut small">Pelo menos 10 caracteres, com letras e números.</p>
     <p id="ra-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit" id="b-ra">Salvar nova senha</button><button type="button" class="ghost" id="b-ra-voltar">Voltar</button></div>
   </form>
-  <div id="ra-ok" class="hide"><p class="okmsg" style="font-weight:800">Senha alterada!</p><p>Este é o seu <b>novo código de recuperação</b>. Guarde no cofre de senhas: ele não aparece de novo.</p><p class="tag" id="ra-novo" style="font-size:20px"></p><div class="row"><button type="button" id="b-ra-fim">Já guardei, ir para o login</button></div></div>
+  <div id="ra-ok" class="hide"><p class="okmsg" style="font-weight:800">Senha criada!</p><p>Este é o seu <b>novo código de recuperação</b>. Guarde no cofre de senhas: ele não aparece de novo.</p><p class="tag" id="ra-novo" style="font-size:20px"></p><div class="row"><button type="button" id="b-ra-fim">Já guardei, ir para o login</button></div></div>
 </section>
 
 <!-- ADMIN -->
@@ -421,6 +421,18 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <p class="mut">Gere um código e guarde no cofre de senhas. Se esquecer a senha, é com ele que você cria outra. Gerar um código novo cancela o anterior.</p>
     <p id="cod-novo" class="tag hide" style="font-size:20px"></p>
     <div class="row"><button class="ghost" id="b-cod">Gerar código de recuperação</button><span id="cod-msg" class="mut small"></span></div>
+  </div>
+  <div class="card hide" id="eq">
+    <h2>Minha equipe</h2>
+    <p class="mut">Quem você incluir aqui usa este painel como você: valida prêmios, baixa relatórios e abre ou fecha a campanha. Só você inclui, bloqueia ou gera códigos. Tudo fica registrado com o login de cada pessoa.</p>
+    <form id="f-eq" class="grid2" autocomplete="off">
+      <div><label for="eq-login">Login F</label><input id="eq-login" required placeholder="F0000000" maxlength="8" autocapitalize="characters"></div>
+      <div><label for="eq-nome">Nome</label><input id="eq-nome" required maxlength="80"></div>
+      <div style="align-self:end"><button type="submit" id="b-eq">Incluir na equipe</button></div>
+    </form>
+    <p id="eq-msg" class="err hide"></p>
+    <div id="eq-cod" class="alerta hide" style="border-left-color:var(--acc);background:#0f1c4e"><p style="margin:0">Código de acesso de <b id="eq-cod-n"></b>, válido por 7 dias e para um só uso:</p><p class="tag" id="eq-cod-c" style="font-size:20px;margin:10px 0"></p><p class="mut small" style="margin:0">Passe só para essa pessoa. Ela abre este mesmo endereço, clica em "Primeiro acesso ou esqueci minha senha", informa o login F e o código, e cria a própria senha. O código não aparece de novo.</p></div>
+    <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Nome</th><th>Login</th><th>Situação</th><th>Último acesso</th><th>Ações</th></tr></thead><tbody id="tb-eq"></tbody></table></div>
   </div>
   <div class="card">
     <h2>Chaves P habilitadas</h2>
@@ -498,6 +510,6 @@ td select{padding:6px;font-size:14px;min-width:160px}
 #reg-corpo{overflow:auto;padding:8px 20px 24px;flex:1 1 auto;outline-offset:-3px}#reg-corpo h2{font-size:24px;margin-top:12px}#reg-corpo h3{margin-top:26px}#reg-corpo .scroll{overflow-x:auto}#reg-corpo td,#reg-corpo th{white-space:nowrap}
 </style>
 <dialog id="reg" aria-labelledby="reg-nome"><header><p><b id="reg-nome">Regulamento</b><span class="mut small" id="reg-ver"></span></p></header><div id="reg-corpo" tabindex="0"></div><footer><p id="reg-err" class="err hide"></p><a id="reg-pdf" class="hide" style="color:var(--acc);font-weight:800;padding:10px">Baixar o PDF</a><button type="button" id="reg-x">Fechar</button></footer></dialog>
-<script src="app.js?v=202612321"></script>
+<script src="app.js?v=202612322"></script>
 </body>
 </html>
