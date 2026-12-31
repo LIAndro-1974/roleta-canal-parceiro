@@ -136,6 +136,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
     <div class="regbox"><div><b id="reg-tit">Regulamento dos vendedores</b><span class="mut small" id="reg-rot"></span></div><button type="button" class="ghost" data-reg>Ler o regulamento</button></div>
     <label class="row" style="font-weight:400;flex-wrap:nowrap;align-items:flex-start"><input id="c-ok" type="checkbox" required style="width:auto;flex:none;margin-top:6px"> <span>Li e aceito o regulamento<span id="reg-ace"></span> e autorizo o uso dos meus dados para gestão e auditoria da campanha (LGPD).</span></label>
     <label class="row" style="font-weight:400;flex-wrap:nowrap;align-items:flex-start"><input id="c-div" type="checkbox" style="width:auto;flex:none;margin-top:6px"> <span><b>Opcional:</b> se eu ganhar, autorizo a BB Consórcios a divulgar meu nome, os dois últimos dígitos do meu CPF ou CNPJ, minha empresa parceira e o prêmio no Portal Parceiro e nos canais de WhatsApp da campanha. <span class="mut">Você participa do mesmo jeito sem marcar e pode mudar de ideia em "Editar meu cadastro".</span></span></label>
+    <div class="livelo" style="margin-top:14px"><p style="margin:0"><b>Já tem conta na Livelo?</b> A roleta também dá pontos Livelo, e eles só caem para quem tem conta com o mesmo CPF deste cadastro. Se ainda não tem, <a href="https://www.livelo.com.br/" target="_blank" rel="noopener noreferrer" style="color:var(--acc);font-weight:800">crie a sua agora, é gratuito</a>. Você pode girar mesmo sem a conta.</p></div>
     <p id="cad-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit">Salvar cadastro</button></div>
   </form>
@@ -231,6 +232,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Meus prêmios</h2><button class="ghost" id="b-editar" type="button">Editar meu cadastro</button></div>
+    <div id="meus-livelo" class="livelo hide"></div>
     <div id="meus" class="mut">Nenhum giro ainda.</div>
   </div>
 </section>
@@ -311,6 +313,9 @@ body.modo-roleta #v-roda{padding:12px}
 <!-- FIM -->
 <style>
 #v-fim{text-align:center;padding:36px 20px}
+.livelo{max-width:760px;margin:20px auto 0;text-align:left;border:2px solid var(--acc);border-radius:14px;padding:16px 18px;background:#0f1c4e;color:var(--ink)}
+.livelo h3{margin:0 0 6px;color:var(--acc)}.livelo p{margin:0 0 12px}.livelo p:last-child{margin:12px 0 0}
+.livelo a.bt{display:inline-block;background:var(--acc);color:#0b1640;font-weight:800;border-radius:999px;padding:12px 22px;text-decoration:none}
 #v-fim .big{font-size:clamp(30px,6vw,48px);font-weight:900;color:var(--acc);line-height:1.1;margin:8px 0 16px}
 #v-fim .evo{max-width:760px;margin:18px auto 0;text-align:left;background:#0b1640;border:1px solid var(--line);border-radius:14px;padding:16px}
 #v-fim .evo h3{margin:0 0 6px}
@@ -322,6 +327,7 @@ body.modo-roleta #v-roda{padding:12px}
   <p class="mut">Seu prêmio nesta proposta</p>
   <p class="big" id="fim-premio"></p>
   <p class="mut" id="fim-regra" style="max-width:60ch;margin:0 auto"></p>
+  <div id="fim-livelo" class="livelo hide"></div>
   <p id="fim-selo" style="margin-top:18px"></p>
   <div id="fim-evo" class="evo"></div>
   <p class="tchau" id="fim-msg"></p>
@@ -510,6 +516,6 @@ td select{padding:6px;font-size:14px;min-width:160px}
 #reg-corpo{overflow:auto;padding:8px 20px 24px;flex:1 1 auto;outline-offset:-3px}#reg-corpo h2{font-size:24px;margin-top:12px}#reg-corpo h3{margin-top:26px}#reg-corpo .scroll{overflow-x:auto}#reg-corpo td,#reg-corpo th{white-space:nowrap}
 </style>
 <dialog id="reg" aria-labelledby="reg-nome"><header><p><b id="reg-nome">Regulamento</b><span class="mut small" id="reg-ver"></span></p></header><div id="reg-corpo" tabindex="0"></div><footer><p id="reg-err" class="err hide"></p><a id="reg-pdf" class="hide" style="color:var(--acc);font-weight:800;padding:10px">Baixar o PDF</a><button type="button" id="reg-x">Fechar</button></footer></dialog>
-<script src="app.js?v=202612322"></script>
+<script src="app.js?v=202612324"></script>
 </body>
 </html>

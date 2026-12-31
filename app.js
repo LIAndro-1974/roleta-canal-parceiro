@@ -146,7 +146,12 @@ function evolucao() {
     <div class="sems">${ws.map((w, i) => `<div class="sem${at.has(w) ? ' on' : ''}${w === semana(agora) ? ' atual' : ''}"><b>${at.has(w) ? '✓' : (w + 7*DIA <= agora ? '✗' : '·')}</b>Semana ${i+1}<br><span class="mut small">${ddmm(w)} a ${ddmm(w + 6*DIA)}</span></div>`).join('')}</div>
     <p class="passo">${pSelo}</p><p class="passo">${pBonus}</p>${pCartaz}`;
 }
+// pontos só caem para quem tem conta na Livelo: o aviso aparece na tela do prêmio e fica em "Meus prêmios"
+const ehLivelo = id => /^l\d+$/.test(id || '');
+const avisoLivelo = () => `<h3>Para receber os pontos, você precisa ter conta na Livelo</h3><p>Sem a conta, os pontos não são creditados. O cadastro é gratuito: use <b>o mesmo CPF</b> do seu cadastro aqui na roleta. Se você já tem conta com esse CPF, não precisa fazer nada.</p><a class="bt" href="https://www.livelo.com.br/" target="_blank" rel="noopener noreferrer">Criar minha conta na Livelo</a><p class="mut small">No site, clique em "Criar conta". Seu cadastro na roleta é com CNPJ? Confirme como receber os pontos: parceiros.consorcio@bb.com.br.</p>`;
+function pintaLivelo(id, sim) { $(id).innerHTML = sim ? avisoLivelo() : ''; $(id).classList.toggle('hide', !sim); }
 function encerra(r, novoSelo, seq) {
+  pintaLivelo('fim-livelo', ehLivelo(r.premio_id));
   $('fim-premio').textContent = r.grande ? 'Carta de crédito de ' + brl(PR[r.premio_id].v) : r.nome;
   $('fim-regra').textContent = (r.grande ? `A BB Consórcios contrata uma cota no CPF ou CNPJ do seu cadastro, contempla e quita, sem custo para você. ${r.nome} é só a referência de valor: use a carta no que preferir, dentro das regras do consórcio, e pague a diferença se escolher algo mais caro. ` : '')
     + 'O prêmio é liberado depois que a BB Consórcios validar a proposta e a 1ª parcela estiver paga.';
@@ -317,7 +322,7 @@ function home() {
   $('aviso-temp').textContent = antes ? `${temp.nome} estreia em ${ddmm(isoLocal(temp.ini))}. Até lá, deixe seu cadastro pronto: os giros começam na estreia.` : depois ? `${temp.nome} terminou em ${ddmm(isoLocal(temp.fim))}. Obrigado por participar!` : '';
   $('aviso-temp').classList.toggle('hide', !(antes || depois));
   $('p-data').min = [temp.ini, isoDe(semana(hojeMs()))].sort()[1]; pintaSaldo(); pintaReservas(); constancia(); renderCartaz();
-  const gs = painel.giros || [];
+  const gs = painel.giros || []; pintaLivelo('meus-livelo', gs.some(g => ehLivelo(g.premio_id) && !devolve(g.status) && g.status !== STATUS[2]));
   $('meus').innerHTML = gs.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Proposta</th><th>Prêmio</th><th>Status</th></tr></thead><tbody>'
     + gs.map(g => `<tr><td>${esc(dt(g.criado_em))}</td><td>${esc(g.proposta)}</td><td>${esc(g.premio)}</td><td>${esc(g.status)}</td></tr>`).join('') + '</tbody></table></div>' : 'Nenhum giro ainda.';
 }
