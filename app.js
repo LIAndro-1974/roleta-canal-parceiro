@@ -27,7 +27,7 @@ const emailVend = c => c.toLowerCase() + '@vendedor.' + DOM, emailAdm = c => c.t
 
 // aparência da roleta. A chance de cada prêmio não está aqui: o sorteio é do servidor.
 const PREMIOS = [
- {id:'viagem',nome:'Viagem para casal',rot:'VIAGEM',v:9000,cor:'#ffd400',txt:'#0b1640'},{id:'tv85',nome:'Smart TV 85" 4K',rot:'TV 85"',v:7500,cor:'#c8102e'},
+ {id:'viagem',nome:'Viagem com acompanhante',rot:'VIAGEM',v:9000,cor:'#ffd400',txt:'#0b1640'},{id:'tv85',nome:'Smart TV 85" 4K',rot:'TV 85"',v:7500,cor:'#c8102e'},
  {id:'note',nome:'Notebook',rot:'NOTEBOOK',v:5500,cor:'#7a3cc2'},{id:'ps5',nome:'PlayStation 5',rot:'PLAYSTATION 5',v:5100,cor:'#0a7d3b'},
  {id:'watch',nome:'Apple Watch',rot:'APPLE WATCH',v:5000,cor:'#b8480a'},{id:'jbl',nome:'JBL Boombox 4',rot:'BOOMBOX 4',v:3500,cor:'#0a7f7a'},
  {id:'l5000',nome:'5.000 pontos Livelo',rot:'5.000 LIVELO',cor:'#2b4fc7'},{id:'l3000',nome:'3.000 pontos Livelo',rot:'3.000 LIVELO',cor:'#1f3a9e'},{id:'l2000',nome:'2.000 pontos Livelo',rot:'2.000 LIVELO',cor:'#14286e'}];
@@ -52,10 +52,12 @@ if (!window.supabase || !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || CFG.SUPAB
 // a sessão fica só nesta aba: ao fechar, o próximo acesso começa do zero (bom para aparelho compartilhado)
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { storage: window.sessionStorage, persistSession: true } });
 
+let teste = null; // modo "Ver como vendedor" do administrador: nada vai ao servidor
 let campanha = { aberta: false }, painel = null, perfil = null, temp = {n:1, nome:'Parceiros: O Filme', ini:'2027-01-04', fim:'2027-03-31'};
 let atual = null, quizSet = [], respostas = [], quizFase = 'responder', rot = 0, girando = false, fim = false, ultimoPremio = null, papel = null, adm = null;
 
 async function rpc(nome, args) {
+  if (teste) { const d = simula(nome, args || {}); if (d.erro) throw Object.assign(new Error(d.erro), { negocio: true }); return d; }
   const { data, error } = await sb.rpc(nome, args || {});
   if (error) throw new Error(error.message);
   if (data && data.erro) { const e = new Error(data.erro); e.negocio = true; throw e; }
@@ -599,6 +601,32 @@ $('b-ch').addEventListener('click', async () => { const l = $('ch-txt').value.sp
   if (!l.length) return $('ch-msg').textContent = 'Cole pelo menos uma chave.'; if (ruins.length) return $('ch-msg').textContent = 'Chave inválida: ' + ruins.slice(0, 3).map(x => x.chave_p).join(', ');
   try { const r = await rpc('admin_chaves', { p_linhas: l }); $('ch-msg').textContent = `${r.total} chaves habilitadas no total.`; $('ch-txt').value = ''; await carregaAdm(); renderAdm(); } catch (e) { $('ch-msg').textContent = erroTxt(e); } });
 
+// ---------- ver como vendedor (teste do administrador, só neste navegador) ----------
+function simula(nome, a) { const T = teste, seg = semana(isoLocal(T.dia)), sorteia3 = () => { const l = T.questoes.filter(q => !T.vistas.has(q.id)), base = l.length >= 3 ? l : T.questoes, m = [...base].sort(() => Math.random() - .5).slice(0, 3); m.forEach(q => T.vistas.add(q.id)); return m; }, pub = l => l.map(q => ({ id: q.id, pergunta: q.pergunta, opcoes: q.opcoes }));
+  const sd = () => ({ funcionando: true, total: Object.values(T.est).reduce((x, y) => x + y, 0), premios: PREMIOS.map(p => ({ id: p.id, nome: p.nome, grande: !!p.v, qtd: T.est[p.id] || 0 })), saiu_hoje: T.giros.length, proximo_lote: null });
+  if (nome === 'status_campanha') return { aberta: true, liberada: true, cadastro: true, temporada: T.filme, hoje: T.dia };
+  if (nome === 'meu_painel') return { vendedor: { ...T.perfil }, giros: [...T.giros].reverse(), giros_semana: T.giros.length, temporada: T.filme, hoje: T.dia, saldo: sd(), bloqueio: null, reservadas: Object.values(T.props).filter(p => !p.girada), foto: null, pode_foto: false, filme_foto: null };
+  if (nome === 'cadastrar') { Object.assign(T.perfil, { nome: a.p_nome, apelido: a.p_apelido, celular: a.p_celular, email: a.p_email, parceiro: a.p_parceiro }); return { ok: true }; }
+  if (nome === 'iniciar_proposta') { const n = String(a.p_numero).replace(/\D/g, '').replace(/^0+/, ''), v = isoLocal(a.p_data);
+    if (!a.p_declaro) return { erro: 'Marque a declaração de que você fez esta venda, na data informada.' }; if (n.length < 4) return { erro: 'Número de proposta inválido.' }; if (!(a.p_valor > 0)) return { erro: 'Informe o valor do crédito.' };
+    if (v > isoLocal(T.dia)) return { erro: 'A data da venda não pode ser no futuro.' }; if (v < seg) return { erro: `Só valem vendas desta semana (de ${ddmm(seg)} a ${ddmm(seg + 6*DIA + DIA/2)}). Essa venda não dá giro.` };
+    let p = T.props[n]; if (p && p.girada) return { erro: 'Esta proposta já está registrada na campanha e não pode ser usada de novo.' };
+    if (!p && T.giros.length + Object.values(T.props).filter(x => !x.girada).length >= 2) return { sem_giro: true, mensagem: 'Proposta registrada! Você já usou seus 2 giros desta semana; ela fica no seu histórico, mas não dá novo giro. Na segunda-feira tem giro novo.' };
+    if (!p) p = T.props[n] = { numero: n, segmento: a.p_segmento, valor: a.p_valor, data: a.p_data, qs: sorteia3() };
+    return { sessao: n, aprovado: !!p.aprovado, questoes: pub(p.qs) }; }
+  if (nome === 'responder_quiz') { const p = T.props[a.p_sessao], res = p.qs.map((q, i) => ({ correta: q.correta, acertou: a.p_respostas[i] === q.correta, explicacao: q.explicacao })), ac = res.filter(x => x.acertou).length; p.aprovado = ac >= 2; if (!p.aprovado) p.qs = sorteia3(); return { resultado: res, acertos: ac, aprovado: p.aprovado, proximas: pub(p.qs) }; }
+  if (nome === 'girar') { const p = T.props[a.p_sessao], urna = PREMIOS.flatMap(x => Array(T.est[x.id] || 0).fill(x)); if (!urna.length) return { erro: 'O lote de teste acabou. Clique em Recomeçar teste.' }; const x = urna[Math.floor(Math.random()*urna.length)]; T.est[x.id]--; p.girada = true;
+    T.giros.push({ id: p.numero, proposta: p.numero, premio: x.v ? `Carta de crédito de ${brl(x.v)} (referência: ${x.nome})` : x.nome, premio_id: x.id, status: STATUS[0], criado_em: new Date(isoLocal(T.dia) + DIA/2).toISOString(), dia: T.dia }); return { premio_id: x.id, nome: x.nome, grande: !!x.v }; }
+  return { erro: 'Esta parte não funciona no modo de teste.' }; }
+async function abreTeste() { const b = $('aba-vend'); b.disabled = true; try { await carregaCampanha(); const f = A.filmes.find(x => x.n === temp.n) || A.filmes[0], hj = diaServidor || hojeISO(), ref = hj < f.ini ? f.ini : hj;
+    const { data, error } = await sb.from('lotes').select('dia,premio_id,qtd').eq('filme', f.n).gte('dia', ref).gt('qtd', 0).order('dia').limit(60); if (error) throw error; const d0 = data[0]?.dia, est = Object.fromEntries(data.filter(l => l.dia === d0).map(l => [l.premio_id, l.qtd]));
+    teste = { filme: { n: f.n, nome: f.nome, ini: f.ini, fim: f.fim }, dia: ref, lote: d0, est, questoes: A.questoes.filter(q => q.validada), vistas: new Set(), giros: [], props: {}, perfil: { nome: 'Vendedor de Teste', apelido: 'Teste', chave_p: 'P0000000', celular: '(61) 99999-0000', email: 'teste@exemplo.com', parceiro: 'Empresa de teste' } };
+    document.body.classList.add('em-teste'); $('teste-txt').textContent = `Você está vendo a tela do vendedor como em ${ddmm(isoLocal(ref))}, com o lote de ${ddmm(isoLocal(d0 || ref))}. Nada é gravado e nenhum prêmio sai do estoque.`; fim = false; atual = null; msg('prop-err', ''); $('f-prop').reset(); await carregaPainel(); home();
+  } catch (e) { teste = null; document.body.classList.remove('em-teste'); $('adm-quem').textContent = 'Não foi possível abrir o modo de teste. Tente de novo.'; } b.disabled = false; }
+async function fechaTeste(saindo) { if (girando) return; teste = null; document.body.classList.remove('em-teste'); painel = null; perfil = null; atual = null; fim = false; saldo = null; msg('prop-err', ''); $('f-prop').reset(); await carregaCampanha(); atualizaCabecalho(); if (saindo) return sair(); if (location.hash !== '#admin') { location.hash = '#admin'; return; } rota(); }
+$('aba-vend').addEventListener('click', abreTeste); $('b-teste-re').addEventListener('click', () => { if (!girando) abreTeste2(); }); $('b-teste-fim').addEventListener('click', () => fechaTeste());
+async function abreTeste2() { teste = null; await abreTeste(); }
+
 // ---------- campos de login sem preenchimento automático ----------
 document.querySelectorAll('.sem-auto').forEach(i => { const lib = () => i.removeAttribute('readonly'); i.addEventListener('focus', lib); i.addEventListener('pointerdown', lib); i.addEventListener('touchstart', lib, { passive: true }); });
 function limpaLogins() { ['e-chave','e-senha','e-conf','l-user','l-pass'].forEach(id => { const i = $(id); if (i) { i.value = ''; if (i.classList.contains('sem-auto')) i.setAttribute('readonly', ''); } }); }
@@ -607,6 +635,7 @@ function limpaLogins() { ['e-chave','e-senha','e-conf','l-user','l-pass'].forEac
 async function sair() { try { if (papel === 'admin') await rpc('admin_registro', { p_tipo: 'Logout', p_detalhe: 'Saída do painel' }); } catch (e) {}
   await sb.auth.signOut(); limpaLogins(); $('cod-novo').textContent = ''; $('cod-novo').classList.add('hide'); $('cod-msg').textContent = ''; papel = null; adm = null; painel = null; perfil = null; atual = null; fim = false; $('nsair').classList.add('hide'); location.hash = '#vendedor'; rota(); }
 function rota() {
+  if (teste) return fechaTeste(location.hash === '#sair');
   const h = location.hash;
   $('nv').classList.toggle('on', h !== '#admin'); $('na').classList.toggle('on', h === '#admin'); $('na').classList.toggle('hide', h !== '#admin');
   if (h === '#sair') return sair();
