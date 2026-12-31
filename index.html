@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e controlar o estoque de prêmios. Visual de pôster de cinema, azul-marinho com amarelo.">
 <script src="assets/supabase-2.45.4.js"></script>
-<script src="config.js?v=202612314"></script>
+<script src="config.js?v=202612315"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -361,8 +361,9 @@ th{color:var(--mut);font-weight:600}
 td select{padding:6px;font-size:14px;min-width:160px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .kpi b{display:block;font-size:30px;font-weight:900;color:var(--acc)}
-.qv{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
-.qv input{width:24px;height:24px;margin-top:2px}
+.qv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.qv ol{margin:6px 0;padding-left:20px}.qv li.ct{color:var(--ok);font-weight:700}
+.qeo{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin-bottom:8px}.qeo input[type=radio]{width:22px;height:22px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <style>
@@ -389,7 +390,7 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <p class="mut" id="ctl-sub"></p>
     <div class="kpis" id="ctl-kpis"></div>
     <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Prêmio</th><th>Saíram hoje</th><th>Saíram na semana</th><th>Restam na semana</th><th>Saíram no filme</th><th>Restam no filme</th><th>A validar</th><th>A entregar</th><th>Entregues</th></tr></thead><tbody id="ctl-tb"></tbody></table></div>
-    <div class="row" style="margin-top:12px"><button class="ghost" id="b-ctl">Baixar controle (CSV)</button><span id="ctl-msg" class="mut small"></span></div>
+    <div class="row" style="margin-top:12px"><button class="ghost" id="b-ctl">Baixar controle (Excel)</button><span id="ctl-msg" class="mut small"></span></div>
     <h3 style="margin:22px 0 4px">Mensagem para o canal</h3>
     <p class="mut small" style="margin-top:0">O texto usa os números deste momento. Você pode ajustar antes de copiar.</p>
     <div class="row"><select id="msg-tipo" aria-label="Tipo de mensagem" style="width:auto"><option value="semana">Balanço da semana</option><option value="hoje">Prêmios de hoje</option><option value="grandes">Prêmios grandes do filme</option></select><button class="ghost" id="b-msg-at">Atualizar números</button></div>
@@ -423,11 +424,17 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <div class="row" style="margin-top:10px"><button id="b-ch">Habilitar chaves</button><span id="ch-msg" class="mut small"></span></div>
   </div>
   <div class="card so-validar">
+    <h2>Relatório dos prêmios para guardar</h2>
+    <p class="mut">Baixe toda semana, depois da conferência, e guarde no seu computador. O arquivo do Excel traz o resumo, os prêmios validados, os irregulares e recusados e os que ainda aguardam, com os dados do cadastro ao lado dos dados do NewCon.</p>
+    <div class="row"><select id="rl-per" aria-label="Período" style="width:auto"><option value="s">Esta semana</option><option value="p">Semana passada</option><option value="f">Filme atual</option><option value="t">Campanha toda</option></select><label for="rl-de" style="margin:0">De</label><input id="rl-de" type="date" style="width:auto"><label for="rl-ate" style="margin:0">até</label><input id="rl-ate" type="date" style="width:auto"></div>
+    <div class="row" style="margin-top:12px"><button id="b-rl">Baixar relatório dos prêmios (Excel)</button><span id="rl-msg" class="mut small"></span></div>
+  </div>
+  <div class="card so-validar">
     <h2>Relatório de giros e prêmios</h2>
     <div class="kpis" id="kpis"></div>
     <div class="row" style="margin-top:14px">
       <select id="flt" style="width:auto"><option value="">Todos os status</option></select>
-      <input id="busca" placeholder="Buscar nome, chave, CPF ou proposta" aria-label="Buscar" style="width:auto;flex:1 1 220px"><button class="ghost" id="b-csv">Baixar relatório (CSV)</button><button class="ghost" id="b-backup">Baixar backup completo</button><span id="csv-msg" class="mut small"></span>
+      <input id="busca" placeholder="Buscar nome, chave, CPF ou proposta" aria-label="Buscar" style="width:auto;flex:1 1 220px"><button class="ghost" id="b-csv">Baixar relatório (Excel)</button><button class="ghost" id="b-backup">Baixar backup completo</button><span id="csv-msg" class="mut small"></span>
     </div>
     <div class="scroll" style="margin-top:12px">
       <table class="stack"><thead><tr><th>Giro</th><th>Vendedor</th><th>Chave P</th><th>CPF</th><th>Parceiro</th><th>Proposta</th><th>Venda</th><th>Segmento</th><th>Crédito</th><th>Quiz</th><th>Prêmio</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
@@ -448,28 +455,36 @@ td select{padding:6px;font-size:14px;min-width:160px}
   <div class="card">
     <h2>Ocorrências</h2>
     <p class="mut">Propostas repetidas, propostas sem giro pelo limite semanal, quizzes reprovados, acessos e alterações da administração.</p>
-    <div class="row"><button class="ghost" id="b-csv2">Baixar ocorrências (CSV)</button><span id="csv2-msg" class="mut small"></span></div>
+    <div class="row"><button class="ghost" id="b-csv2">Baixar ocorrências (Excel)</button><span id="csv2-msg" class="mut small"></span></div>
     <div class="scroll" style="margin-top:12px">
       <table class="stack"><thead><tr><th>Data</th><th>Tipo</th><th>Quem</th><th>Proposta</th><th>Detalhe</th></tr></thead><tbody id="tb2"></tbody></table>
     </div>
   </div>
   <div class="card">
     <h2>Banco de questões (PCA-10)</h2>
-    <p class="mut">Questões elaboradas a partir dos temas da certificação PCA-10 da ABAC: Lei 11.795/2008, regulação do Banco Central, prevenção à lavagem de dinheiro e relação de consumo. Só as questões marcadas como validadas entram no quiz, sorteadas 3 por vez. Valide pelo menos 3.</p>
-    <p id="qv-cont" class="mut small"></p>
+    <p class="mut">Questões sobre os quatro módulos da certificação PCA-10 da ABAC. Só as validadas entram no quiz, 3 por vez, e cada vendedor recebe primeiro as que viu menos. Valide aos poucos, no seu ritmo.</p>
+    <p id="qv-cont" style="font-weight:700"></p>
+    <div class="row"><select id="qv-st" aria-label="Situação" style="width:auto"><option value="n">A validar</option><option value="s">No quiz</option><option value="">Todas</option></select><select id="qv-tm" aria-label="Tema" style="width:auto"></select><input id="qv-bu" placeholder="Buscar" aria-label="Buscar questão" style="width:auto;flex:1 1 160px"><button type="button" class="ghost" id="b-qnova">Nova questão</button></div>
+    <form id="qe" class="up hide"><h3 id="qe-t">Nova questão</h3>
+      <div class="grid2"><div><label for="qe-tema">Tema</label><input id="qe-tema" required maxlength="40" list="qe-temas"><datalist id="qe-temas"></datalist></div><div><label for="qe-fonte">Fonte</label><input id="qe-fonte" maxlength="200" placeholder="Ex.: Lei 11.795/2008, art. 19"></div></div>
+      <label for="qe-p">Pergunta</label><input id="qe-p" required maxlength="600">
+      <p style="font-weight:600;margin:12px 0 4px">Alternativas (marque a correta)</p>
+      <div id="qe-o"></div>
+      <label for="qe-e">Explicação que o vendedor vê depois de responder</label><input id="qe-e" required maxlength="600">
+      <p id="qe-err" class="err hide"></p><div class="row" style="margin-top:12px"><button type="submit">Salvar questão</button><button type="button" class="ghost" id="b-qe-n">Cancelar</button></div></form>
     <div id="qv"></div>
-    <div class="row" style="margin-top:12px"><button id="b-qv">Salvar validação</button><span id="qv-msg" class="mut small"></span></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="b-qv-a">Anteriores</button><span id="qv-pg" class="mut small"></span><button type="button" class="ghost" id="b-qv-p">Próximas</button><button type="button" id="b-qv">Validar as 10 desta página</button><span id="qv-msg" class="mut small"></span></div>
   </div>
   <div class="card">
     <h2>Calendário de prêmios</h2>
     <p class="mut">Cada semana tem uma quantidade fixa de cada prêmio, dividida em lotes de segunda a sexta-feira. O que não sai em um dia passa para o seguinte, e nenhum prêmio sai antes da hora. As quantidades vêm do regulamento e não são alteradas pelo painel.</p>
-    <div class="row"><label for="cal-v" style="margin:0">Ver por</label><select id="cal-v" style="width:auto"><option value="filme">Filme</option><option value="mes" selected>Mês</option><option value="semana">Semana</option></select><button class="ghost" id="b-cal" type="button">Baixar calendário (CSV)</button><span id="cal-msg" class="mut small"></span></div>
+    <div class="row"><label for="cal-v" style="margin:0">Ver por</label><select id="cal-v" style="width:auto"><option value="filme">Filme</option><option value="mes" selected>Mês</option><option value="semana">Semana</option></select><button class="ghost" id="b-cal" type="button">Baixar calendário (Excel)</button><span id="cal-msg" class="mut small"></span></div>
     <div class="scroll" style="margin-top:12px"><table><thead><tr id="cal-th"></tr></thead><tbody id="cal-tb"></tbody></table></div>
   </div>
 
 </section>
 </main>
 
-<script src="app.js?v=202612314"></script>
+<script src="app.js?v=202612315"></script>
 </body>
 </html>

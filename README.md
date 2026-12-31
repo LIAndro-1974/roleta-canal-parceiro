@@ -79,5 +79,7 @@ O painel de administração também tem o botão **Baixar backup completo**, que
 - **Fotos do cartaz:** o backup não copia os arquivos de foto. Ao fim da parte, baixe as fotos aprovadas em **Storage → cartaz**.
 - **Senha esquecida (vendedor):** no app, "Esqueci minha senha" pede chave P, CPF e os 4 últimos dígitos do celular cadastrado. Após 5 tentativas erradas em 1 hora, a chave é bloqueada por 1 hora. Quem não conseguir pede ao gestor: em Administração → Constância do mês → "Senha provisória".
 - **Senha esquecida (administrador):** na tela de login, "Esqueci minha senha" pede o login F e o código de recuperação, que vale uma vez. O código é gerado no painel, em **Recuperação da minha senha**, e fica no cofre de senhas. Sem o código, quem tem acesso ao Supabase gera outro no SQL Editor: `select gera_codigo_admin('F0000000', interval '2 hours');`
+- **Questões do quiz:** o banco completo fica só no Supabase, porque este repositório é público. No painel dá para validar, corrigir e criar questões, sem mexer no código.
+- **Relatório dos prêmios:** em **Validar prêmios**, baixe toda semana a planilha com validados, irregulares e aguardando.
 - **Quem é administrador:** pelo app só nasce login de vendedor. Login de administrador só é criado direto no banco, com liberação explícita.
 - **Aparelho compartilhado:** a sessão fica só na aba do navegador. Ao fechar, o próximo acesso começa do zero. Há também o botão **Sair**.
