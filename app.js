@@ -331,7 +331,7 @@ function renderTeaser() {
   const dias = Math.ceil((isoLocal(temp.ini) - isoLocal(diaServidor || hojeISO())) / DIA);
   t.innerHTML = `<span class="em">EM BREVE</span><h2>${esc(temp.nome)}</h2><b class="dias">${dias > 1 ? 'Faltam ' + dias + ' dias' : dias === 1 ? 'Estreia amanhã!' : 'Estreia em breve!'}</b>
     <p class="mut" style="margin:4px 0 0">Estreia em ${ddmm(isoLocal(temp.ini))}. Todo giro é premiado. A cada venda da semana, você responde 3 perguntas e gira a roleta.</p>
-    <ul class="pr">${PREMIOS.filter(p => p.v).map(p => `<li>${esc(p.nome)}</li>`).join('')}<li>Pontos Livelo</li></ul>
+    ${dias > 0 ? '<ul class="pr"><li>Prêmios: surpresa! Você descobre na estreia.</li></ul>' : `<ul class="pr">${PREMIOS.filter(p => p.v).map(p => `<li>${esc(p.nome)}</li>`).join('')}<li>Pontos Livelo</li></ul>`}
     <p class="small mut" style="margin:6px 0 0">${campanha.cadastro ? 'Já crie seu acesso e faça seu cadastro: na estreia, é só vender e girar.' : 'O acesso será liberado aqui. Fique de olho!'}</p>`;
 }
 
