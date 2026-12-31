@@ -148,7 +148,7 @@ function evolucao() {
 }
 function encerra(r, novoSelo, seq) {
   $('fim-premio').textContent = r.grande ? 'Carta de crédito de ' + brl(PR[r.premio_id].v) : r.nome;
-  $('fim-regra').textContent = (r.grande ? `A BB Consórcios contrata uma cota em seu nome, contempla e quita, sem custo para você. ${r.nome} é só a referência de valor: use a carta no que preferir, dentro das regras do consórcio, e pague a diferença se escolher algo mais caro. ` : '')
+  $('fim-regra').textContent = (r.grande ? `A BB Consórcios contrata uma cota no CPF ou CNPJ do seu cadastro, contempla e quita, sem custo para você. ${r.nome} é só a referência de valor: use a carta no que preferir, dentro das regras do consórcio, e pague a diferença se escolher algo mais caro. ` : '')
     + 'O prêmio é liberado depois que a BB Consórcios validar a proposta e a 1ª parcela estiver paga.';
   $('fim-selo').innerHTML = novoSelo ? `<span class="selo">Novo selo: ${esc(novoSelo)} <small>${seq} semana${seq > 1 ? 's' : ''} seguida${seq > 1 ? 's' : ''}</small></span>` : '';
   $('fim-evo').innerHTML = evolucao();
