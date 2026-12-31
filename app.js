@@ -18,7 +18,7 @@ const mesSemana = t => mes(semana(t)); // a semana pertence ao mês em que come�
 // o dia que vale é o do servidor (Brasília), não o do aparelho
 let diaServidor = null; const hojeMs = () => isoLocal(diaServidor || hojeISO()) + DIA/2;
 const nf = n => Number(n || 0).toLocaleString('pt-BR');
-const views = ['v-entrar','v-recuperar','v-cad','v-home','v-quiz','v-roda','v-fim','v-login','v-admin'];
+const views = ['v-entrar','v-recuperar','v-cad','v-home','v-quiz','v-roda','v-fim','v-login','v-rec-adm','v-admin'];
 const show = v => { document.body.classList.toggle('modo-roleta', v === 'v-roda'); views.forEach(x => $(x).classList.toggle('hide', x !== v)); $('status').classList.add('hide'); window.scrollTo(0,0); if (typeof renderTeaser === 'function') renderTeaser(); };
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).classList.toggle('hide', !t); $(el).classList.toggle('okmsg', !!ok); };
 const reChaveP = /^P\d{7}$/, reLogin = /^F\d{7}$/, reSenha = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{8,}$/;
@@ -333,6 +333,21 @@ $('f-rec').addEventListener('submit', async e => { e.preventDefault();
   } catch (err) { msg('rec-err', erroTxt(err)); }
   $('b-rec').disabled = false; });
 
+// ---------- recuperar senha do administrador ----------
+$('l-esqueci-adm').addEventListener('click', e => { e.preventDefault(); $('f-ra').reset(); $('f-ra').classList.remove('hide'); $('ra-ok').classList.add('hide'); msg('ra-err', ''); $('ra-login').value = $('l-user').value; show('v-rec-adm'); });
+const voltaLogin = () => { $('ra-novo').textContent = ''; msg('login-err', ''); limpaLogins(); show('v-login'); };
+$('b-ra-voltar').addEventListener('click', voltaLogin); $('b-ra-fim').addEventListener('click', voltaLogin);
+$('f-ra').addEventListener('submit', async e => { e.preventDefault(); const login = $('ra-login').value.trim().toUpperCase(), s = $('ra-senha').value;
+  if (!reLogin.test(login)) return msg('ra-err', 'Login inválido: use F seguido de 7 números.');
+  if (s.length < 10 || !/[A-Za-z]/.test(s) || !/\d/.test(s)) return msg('ra-err', 'A senha precisa ter pelo menos 10 caracteres, com letras e números.');
+  if (s !== $('ra-conf').value) return msg('ra-err', 'As senhas não conferem.');
+  $('b-ra').disabled = true;
+  try { const r = await rpc('admin_recuperar', { p_login: login, p_codigo: $('ra-cod').value, p_nova: s }); $('f-ra').reset(); $('f-ra').classList.add('hide'); $('ra-novo').textContent = r.codigo; $('ra-ok').classList.remove('hide'); }
+  catch (err) { msg('ra-err', erroTxt(err)); } $('b-ra').disabled = false; });
+$('b-cod').addEventListener('click', async () => { const b = $('b-cod'); if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = 'Confirmar: gerar e cancelar o anterior'; return; }
+  delete b.dataset.confirmar; b.textContent = 'Gerar código de recuperação';
+  try { const r = await rpc('admin_codigo'); $('cod-novo').textContent = r.codigo; $('cod-novo').classList.remove('hide'); $('cod-msg').textContent = 'Guarde agora: ele não aparece de novo.'; } catch (e) { $('cod-msg').textContent = erroTxt(e); } });
+
 // ---------- administração ----------
 $('f-login').addEventListener('submit', async e => { e.preventDefault();
   const login = $('l-user').value.trim().toUpperCase(), senha = $('l-pass').value;
@@ -542,7 +557,7 @@ function limpaLogins() { ['e-chave','e-senha','e-conf','l-user','l-pass'].forEac
 
 // ---------- rotas ----------
 async function sair() { try { if (papel === 'admin') await rpc('admin_registro', { p_tipo: 'Logout', p_detalhe: 'Saída do painel' }); } catch (e) {}
-  await sb.auth.signOut(); limpaLogins(); papel = null; adm = null; painel = null; perfil = null; atual = null; fim = false; $('nsair').classList.add('hide'); location.hash = '#vendedor'; rota(); }
+  await sb.auth.signOut(); limpaLogins(); $('cod-novo').textContent = ''; $('cod-novo').classList.add('hide'); $('cod-msg').textContent = ''; papel = null; adm = null; painel = null; perfil = null; atual = null; fim = false; $('nsair').classList.add('hide'); location.hash = '#vendedor'; rota(); }
 function rota() {
   const h = location.hash;
   $('nv').classList.toggle('on', h !== '#admin'); $('na').classList.toggle('on', h === '#admin'); $('na').classList.toggle('hide', h !== '#admin');

@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e controlar o estoque de prêmios. Visual de pôster de cinema, azul-marinho com amarelo.">
 <script src="assets/supabase-2.45.4.js"></script>
-<script src="config.js?v=202612313"></script>
+<script src="config.js?v=202612314"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -333,7 +333,24 @@ body.modo-roleta #v-roda{padding:12px}
 
     <p id="login-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit" id="b-login">Entrar</button></div>
+    <p style="margin:14px 0 0"><a href="#" id="l-esqueci-adm" style="color:var(--acc);font-weight:700">Esqueci minha senha</a></p>
   </form>
+</section>
+
+<!-- RECUPERAR SENHA DO ADMINISTRADOR -->
+<section id="v-rec-adm" class="card hide" style="max-width:520px;margin-inline:auto">
+  <h2>Recuperar senha do administrador</h2>
+  <form id="f-ra" autocomplete="off">
+    <p class="mut">Use o seu código de recuperação. Ele vale uma vez só.</p>
+    <label for="ra-login">Login</label><input id="ra-login" required placeholder="F0000000" maxlength="8" autocapitalize="characters">
+    <label for="ra-cod">Código de recuperação</label><input id="ra-cod" required placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" autocapitalize="characters">
+    <label for="ra-senha">Nova senha</label><input id="ra-senha" type="password" required autocomplete="new-password">
+    <label for="ra-conf">Confirme a nova senha</label><input id="ra-conf" type="password" required autocomplete="new-password">
+    <p class="mut small">Pelo menos 10 caracteres, com letras e números.</p>
+    <p id="ra-err" class="err hide"></p>
+    <div class="row" style="margin-top:12px"><button type="submit" id="b-ra">Salvar nova senha</button><button type="button" class="ghost" id="b-ra-voltar">Voltar</button></div>
+  </form>
+  <div id="ra-ok" class="hide"><p class="okmsg" style="font-weight:800">Senha alterada!</p><p>Este é o seu <b>novo código de recuperação</b>. Guarde no cofre de senhas: ele não aparece de novo.</p><p class="tag" id="ra-novo" style="font-size:20px"></p><div class="row"><button type="button" id="b-ra-fim">Já guardei, ir para o login</button></div></div>
 </section>
 
 <!-- ADMIN -->
@@ -393,6 +410,12 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <div class="row" style="margin-top:12px"><button id="b-nc" class="hide">Confirmar e gravar</button><span id="nc-msg" class="mut small"></span></div>
   </div>
   <div class="card">
+    <h2>Recuperação da minha senha</h2>
+    <p class="mut">Gere um código e guarde no cofre de senhas. Se esquecer a senha, é com ele que você cria outra. Gerar um código novo cancela o anterior.</p>
+    <p id="cod-novo" class="tag hide" style="font-size:20px"></p>
+    <div class="row"><button class="ghost" id="b-cod">Gerar código de recuperação</button><span id="cod-msg" class="mut small"></span></div>
+  </div>
+  <div class="card">
     <h2>Chaves P habilitadas</h2>
     <p id="ch-sit"></p>
     <p class="mut small">Cole uma chave por linha. Se quiser, coloque a empresa depois de ponto e vírgula. Exemplo: P1234567;Empresa X</p>
@@ -447,6 +470,6 @@ td select{padding:6px;font-size:14px;min-width:160px}
 </section>
 </main>
 
-<script src="app.js?v=202612313"></script>
+<script src="app.js?v=202612314"></script>
 </body>
 </html>
