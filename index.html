@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e controlar o estoque de prêmios. Visual de pôster de cinema, azul-marinho com amarelo.">
 <script src="assets/supabase-2.45.4.js"></script>
-<script src="config.js?v=202612316"></script>
+<script src="config.js?v=202612317"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -109,7 +109,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
   <p class="mut">Confirme seus dados do cadastro e crie uma senha nova.</p>
   <form id="f-rec">
     <label for="r-chave">Chave P</label><input id="r-chave" required placeholder="P0000000" maxlength="8" autocapitalize="characters" autocomplete="username">
-    <label for="r-cpf">CPF</label><input id="r-cpf" required inputmode="numeric" placeholder="000.000.000-00">
+    <label for="r-cpf">CPF ou CNPJ do cadastro</label><input id="r-cpf" required maxlength="20" autocapitalize="characters" placeholder="Só os números, ou com pontos">
     <label for="r-cel">4 últimos dígitos do celular cadastrado</label><input id="r-cel" required inputmode="numeric" maxlength="4" placeholder="0000">
     <label for="r-senha">Nova senha</label><input id="r-senha" type="password" required autocomplete="new-password">
     <label for="r-conf">Confirme a nova senha</label><input id="r-conf" type="password" required autocomplete="new-password">
@@ -123,12 +123,12 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
 <!-- CADASTRO -->
 <section id="v-cad" class="card hide">
   <h2 id="cad-tit">Faça seu cadastro</h2>
-  <p class="mut">Uma vez só. Os dados servem para identificar você e auditar a entrega dos prêmios. Confira com atenção: nome e CPF não mudam depois.</p>
+  <p class="mut">Uma vez só. Os dados servem para identificar você e auditar a entrega dos prêmios. Confira com atenção: nome e CPF ou CNPJ não mudam depois.</p>
   <form id="f-cad">
     <div class="grid2">
-      <div><label for="c-nome">Nome completo</label><input id="c-nome" required autocomplete="name"></div>
+      <div><label for="c-nome">Nome completo ou razão social</label><input id="c-nome" required autocomplete="name"></div>
       <div><label for="c-apelido">Apelido <span class="mut small">(opcional: como quer ser chamado)</span></label><input id="c-apelido" maxlength="20" autocomplete="nickname"></div>
-      <div><label for="c-cpf">CPF</label><input id="c-cpf" required inputmode="numeric" placeholder="000.000.000-00"></div>
+      <div><label for="c-cpf">CPF ou CNPJ</label><input id="c-cpf" required maxlength="20" autocapitalize="characters" placeholder="CPF, ou CNPJ se você vende como empresa ou MEI"></div>
       <div><label for="c-cel">Celular (WhatsApp)</label><input id="c-cel" required inputmode="tel" placeholder="(61) 90000-0000"></div>
       <div><label for="c-email">E-mail</label><input id="c-email" type="email" required autocomplete="email"></div>
       <div><label for="c-parc">Empresa parceira</label><input id="c-parc" required></div>
@@ -257,7 +257,8 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
 .roda-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;text-align:center}
 .roda-grid .roda-palco{order:-1}
 .roda-info .serie,.roda-info .temp{display:none}
-button.girar{font-size:20px;padding:14px 36px;box-shadow:0 6px 18px #ffd40055}
+#wbox,#wbox *{pointer-events:none} /* a roleta girada não pode cobrir o botão */
+button.girar{position:relative;z-index:2;font-size:20px;padding:14px 36px;box-shadow:0 6px 18px #ffd40055}
 body.modo-roleta header h1,body.modo-roleta header .chips,body.modo-roleta header nav{display:none}
 body.modo-roleta header .wrap{padding-bottom:8px;padding-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
 body.modo-roleta header .serie{font-size:22px;margin:0}
@@ -401,12 +402,12 @@ td select{padding:6px;font-size:14px;min-width:160px}
   </div>
   <div class="card so-validar">
     <h2>Conferência com o NewCon</h2>
-    <p class="mut">O prêmio só é validado quando os cinco itens batem: <b>proposta, chave P, CPF do vendedor, data e pagamento da 1ª parcela</b>. Primeiro você vê o resultado; só depois confirma.</p>
+    <p class="mut">O prêmio só é validado quando os cinco itens batem: <b>proposta, chave P, CPF ou CNPJ do vendedor, data e pagamento da 1ª parcela</b>. Primeiro você vê o resultado; só depois confirma.</p>
     <label for="nc-txt">Cole aqui a base do NewCon</label>
     <p class="mut small" style="margin:0 0 6px">No Excel, selecione as colunas, copie e cole abaixo, com ou sem os títulos. A leitura é automática.</p>
-    <textarea id="nc-txt" rows="7" spellcheck="false" autocomplete="off" placeholder="Proposta   Data de adesão   Chave P   CPF do vendedor   1ª parcela paga" style="width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre;overflow:auto"></textarea>
+    <textarea id="nc-txt" rows="7" spellcheck="false" autocomplete="off" placeholder="Proposta   Data de adesão   Chave P   CPF ou CNPJ do vendedor   1ª parcela paga" style="width:100%;font:13px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre;overflow:auto"></textarea>
     <div class="row" style="margin-top:8px"><button type="button" class="ghost" id="b-nc-limpa">Limpar</button><label for="nc-arq" class="mut small" style="margin:0;font-weight:400">ou envie um arquivo CSV:</label><input id="nc-arq" type="file" accept=".csv,.txt,text/csv" style="width:auto;flex:1 1 220px"></div>
-    <p class="mut small">Se faltar um dado, ou se o CPF for diferente, o giro fica em análise, sem bloqueio. Só as vendas que têm giro na campanha são enviadas ao servidor.</p>
+    <p class="mut small">Se faltar um dado, ou se o CPF ou CNPJ for diferente, o giro fica em análise, sem bloqueio. Só as vendas que têm giro na campanha são enviadas ao servidor.</p>
     <div id="nc-map" class="hide"><p style="font-weight:700;margin:14px 0 0">Confira qual coluna do arquivo é cada item:</p><div class="grid2" id="nc-sel"></div><div class="row" style="margin-top:12px"><button class="ghost" id="b-nc-ver">Conferir</button></div></div>
     <p id="nc-col" class="mut small"></p><p id="nc-res" style="font-weight:700"></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Proposta</th><th>Vendedor</th><th>Prêmio</th><th>Resultado</th><th>Motivo</th></tr></thead><tbody id="nc-tb"></tbody></table></div>
@@ -436,10 +437,10 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <div class="kpis" id="kpis"></div>
     <div class="row" style="margin-top:14px">
       <select id="flt" style="width:auto"><option value="">Todos os status</option></select>
-      <input id="busca" placeholder="Buscar nome, chave, CPF ou proposta" aria-label="Buscar" style="width:auto;flex:1 1 220px"><button class="ghost" id="b-csv">Baixar relatório (Excel)</button><button class="ghost" id="b-backup">Baixar backup completo</button><span id="csv-msg" class="mut small"></span>
+      <input id="busca" placeholder="Buscar nome, chave, CPF, CNPJ ou proposta" aria-label="Buscar" style="width:auto;flex:1 1 220px"><button class="ghost" id="b-csv">Baixar relatório (Excel)</button><button class="ghost" id="b-backup">Baixar backup completo</button><span id="csv-msg" class="mut small"></span>
     </div>
     <div class="scroll" style="margin-top:12px">
-      <table class="stack"><thead><tr><th>Giro</th><th>Vendedor</th><th>Chave P</th><th>CPF</th><th>Parceiro</th><th>Proposta</th><th>Venda</th><th>Segmento</th><th>Crédito</th><th>Quiz</th><th>Prêmio</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
+      <table class="stack"><thead><tr><th>Giro</th><th>Vendedor</th><th>Chave P</th><th>CPF ou CNPJ</th><th>Parceiro</th><th>Proposta</th><th>Venda</th><th>Segmento</th><th>Crédito</th><th>Quiz</th><th>Prêmio</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
     </div><p id="tb-n" class="mut small"></p><div id="just" class="alerta hide"><p id="just-t" style="margin:0 0 8px"></p><input id="just-x" maxlength="500" placeholder="Justificativa (fica na auditoria)" aria-label="Justificativa"><div class="row" style="margin-top:10px"><button id="b-just">Validar por exceção</button><button class="ghost" id="b-just-n">Cancelar</button></div></div>
     <p class="mut small">Entregue o prêmio só depois de conferir a proposta na base e a 1ª parcela paga. As cartas de crédito saem de cota contratada em nome do vendedor, contemplada e quitada. Recusada (cota cancelada ou não confirmada) devolve o prêmio ao estoque. Irregular (proposta fictícia, de outro vendedor ou com adesão no NewCon fora da semana) também devolve o prêmio e bloqueia o vendedor até o próximo filme; se ele repetir em outro filme, sai da campanha.</p>
   </div>
@@ -487,6 +488,6 @@ td select{padding:6px;font-size:14px;min-width:160px}
 </section>
 </main>
 
-<script src="app.js?v=202612316"></script>
+<script src="app.js?v=202612317"></script>
 </body>
 </html>

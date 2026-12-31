@@ -75,7 +75,7 @@ O painel de administração também tem o botão **Baixar backup completo**, que
 ## Pontos de atenção
 
 - **Quem é o vendedor:** o cadastro confia na chave P informada. Para evitar que alguém use a chave de outra pessoa, use a lista de chaves habilitadas e confira na validação do prêmio se o vendedor da proposta no NewCon é o mesmo do giro.
-- **Validação do prêmio:** o servidor só valida quando proposta, chave P, CPF do vendedor, data de adesão e pagamento da 1ª parcela batem com o relatório do NewCon. Validar fora disso exige justificativa, que fica na auditoria.
+- **Validação do prêmio:** o servidor só valida quando proposta, chave P, CPF ou CNPJ do vendedor, data de adesão e pagamento da 1ª parcela batem com o relatório do NewCon. Validar fora disso exige justificativa, que fica na auditoria.
 - **Fotos do cartaz:** o backup não copia os arquivos de foto. Ao fim da parte, baixe as fotos aprovadas em **Storage → cartaz**.
 - **Senha esquecida (vendedor):** no app, "Esqueci minha senha" pede chave P, CPF e os 4 últimos dígitos do celular cadastrado. Após 5 tentativas erradas em 1 hora, a chave é bloqueada por 1 hora. Quem não conseguir pede ao gestor: em Administração → Constância do mês → "Senha provisória".
 - **Senha esquecida (administrador):** na tela de login, "Esqueci minha senha" pede o login F e o código de recuperação, que vale uma vez. O código é gerado no painel, em **Recuperação da minha senha**, e fica no cofre de senhas. Sem o código, quem tem acesso ao Supabase gera outro no SQL Editor: `select gera_codigo_admin('F0000000', interval '2 hours');`
