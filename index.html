@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://sgdlbyttspwtlciceajr.supabase.co; connect-src 'self' https://sgdlbyttspwtlciceajr.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <title>Roleta do Canal Parceiro</title>
 <link rel="icon" type="image/png" href="assets/icone.png">
 <link rel="apple-touch-icon" href="assets/icone.png">
 <meta property="og:title" content="Parceiros: O Filme · Roleta do Canal Parceiro">
-<meta property="og:description" content="Vendeu? Responda, gire e ganhe! Pontos Livelo, brindes, cinema, celular e motos elétricas. Estreia 02/01.">
-<meta property="og:image" content="https://liandro-1974.github.io/roleta-canal-parceiro/assets/banner.png?v=2">
+<meta property="og:description" content="Vendeu? Responda, gire e ganhe! Todo giro é premiado. Estreia 04/01.">
+<meta property="og:image" content="https://liandro-1974.github.io/roleta-canal-parceiro/assets/banner.png?v=3">
 <meta property="og:url" content="https://liandro-1974.github.io/roleta-canal-parceiro/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e ajustar as chances da roleta. Visual de pôster de cinema, azul-marinho com amarelo.">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=202612221930"></script>
+<meta name="claude:search" content="Aplicativo de campanha de vendas em que o vendedor se cadastra com sua chave P, informa o número da proposta vendida, responde um quiz de três perguntas sobre consórcio e gira uma roleta de prêmios, com limite de giros por semana. Tem uma área de administração com login e senha para validar propostas, validar o banco de questões, acompanhar o relatório de auditoria e controlar o estoque de prêmios. Visual de pôster de cinema, azul-marinho com amarelo.">
+<script src="assets/supabase-2.45.4.js"></script>
+<script src="config.js?v=202612311"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -59,13 +61,13 @@ header h1{color:var(--ink);margin-bottom:14px}
 </style>
 <header><div class="wrap">
   <p class="serie">Parceiros: <em>O Filme</em></p>
-  <p class="temp"><b id="hdr-temp">Parte 1</b><span class="temp-extra" id="hdr-extra"> · 02/01 a 31/03/2027 · BB Consórcios</span></p>
+  <p class="temp"><b id="hdr-temp">Parceiros: O Filme</b><span class="temp-extra" id="hdr-extra"> · 04/01 a 31/03/2027 · BB Consórcios</span></p>
   <h1>Vendeu? Responda, gire e ganhe.</h1>
   <ul class="chips">
     <li><b>1 venda da semana</b> = 1 giro</li>
     <li>Quiz de <b>3 perguntas</b></li>
     <li>Até <b>2 giros</b> por semana</li>
-    <li><b>Constância</b>: selos e giro bônus</li>
+    <li><b>Todo giro</b> é premiado</li>
   </ul>
   <nav id="nav"><a href="#vendedor" id="nv">Vendedor</a><a href="#admin" id="na" class="hide">Administração</a><a href="#sair" id="nsair" class="hide">Sair</a></nav>
 </div></header>
@@ -119,7 +121,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
 <!-- CADASTRO -->
 <section id="v-cad" class="card hide">
   <h2 id="cad-tit">Faça seu cadastro</h2>
-  <p class="mut">Uma vez só. Os dados servem para identificar você e auditar a entrega dos prêmios.</p>
+  <p class="mut">Uma vez só. Os dados servem para identificar você e auditar a entrega dos prêmios. Confira com atenção: nome e CPF não mudam depois.</p>
   <form id="f-cad">
     <div class="grid2">
       <div><label for="c-nome">Nome completo</label><input id="c-nome" required autocomplete="name"></div>
@@ -142,7 +144,20 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
 .cota i.usado{background:var(--acc)}
 </style>
 <section id="v-home" class="hide">
-  <div class="card">
+  <style>
+  .gs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;border:2px solid var(--acc)}
+  .gs strong{font-size:clamp(44px,9vw,72px);line-height:1;font-weight:900;color:var(--acc)}
+  .gs h2{margin:0 0 2px}.gs p{margin:0}.gs .regra{grid-column:1/-1;margin-top:8px}
+  .gs.fechada{border-color:var(--bad)}.gs.fechada strong{color:var(--bad)}
+  .alerta{margin:14px 0 0;padding:12px 14px;border-left:5px solid var(--bad);background:#3a1630;border-radius:10px;font-size:15px}
+  </style>
+  <div class="card gs" id="gs" aria-live="polite">
+    <strong id="gs-n">…</strong>
+    <div><h2 id="gs-t">Giros premiados de hoje</h2><p class="mut" id="gs-s">Carregando o saldo…</p></div>
+    <p id="bloq" class="alerta hide" style="grid-column:1/-1"></p>
+    <p class="mut small regra">Quem chega primeiro, gira primeiro. A roleta funciona das 8h às 22h, no horário de Brasília, e trava quando o lote do dia acaba.</p>
+  </div>
+    <div class="card">
     <h2 id="ola">Nova proposta vendida</h2>
     <div class="cota" id="cota"></div>
     <p id="aviso-temp" class="hide" style="background:var(--acc);color:#0b1640;font-weight:800;padding:10px 14px;border-radius:10px"></p>
@@ -155,9 +170,24 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
         <div><label for="p-data">Data da venda</label><input id="p-data" type="date" required></div>
       </div>
       <p class="mut small">Só valem vendas feitas nesta semana (segunda a domingo). A data é conferida na base antes da entrega do prêmio.</p>
+      <div class="alerta"><b>Atenção.</b> Proposta fictícia, de outro vendedor ou vendida fora desta semana é desclassificada automaticamente, com perda do giro e do prêmio. A data é conferida com a adesão no NewCon. O vendedor é bloqueado até o próximo filme e, se repetir, sai da campanha.</div>
+      <label class="row" style="font-weight:400"><input id="p-decl" type="checkbox" required style="width:auto"> Declaro que eu fiz esta venda, na data informada.</label>
       <p id="prop-err" class="err hide"></p>
       <div class="row" style="margin-top:12px"><button type="submit">Ir para o quiz</button></div>
     </form>
+  </div>
+  <div class="card hide" id="resv"><h2>Propostas esperando o giro</h2><p class="mut">Elas valem até domingo desta semana.</p><div id="resv-l"></div></div>
+  <style>
+  .ps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:10px}
+  .ps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;background:#0b1640;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 12px}
+  .ps span{grid-column:1;color:var(--mut);font-size:14px}.ps em{grid-column:2;grid-row:1/3;font-style:normal;font-weight:900;font-size:24px;color:var(--acc)}
+  .ps .zero{opacity:.55}
+  </style>
+  <div class="card">
+    <h2>Prêmios disponíveis hoje</h2>
+    <p class="mut" id="ps-tot">Carregando o saldo…</p>
+    <ul class="ps" id="ps-lista"></ul>
+    <p class="mut small">Os prêmios em carta de crédito são referência de valor: você escolhe o que comprar, dentro das regras do consórcio.</p>
   </div>
   <style>
   .selo{display:inline-flex;align-items:center;gap:10px;background:var(--acc);color:#0b1640;font-weight:900;border-radius:12px;padding:8px 14px;font-size:18px}
@@ -171,7 +201,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
   </style>
   <div class="card">
     <h2>Constância</h2>
-    <p class="mut">Gire em semanas seguidas para subir de selo. Girou em todas as semanas do mês? Ganha um giro bônus no fim do mês.</p>
+    <p class="mut">Gire em semanas seguidas para subir de selo.</p>
     <div id="cons"></div>
   </div>
   <style>
@@ -191,7 +221,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
   </style>
   <div class="card">
     <h2>Cartaz do Filme</h2>
-    <p class="mut">Quem vender em todas as semanas da parte ganha o direito de enviar uma foto para o cartaz oficial, publicado no Portal Parceiro.</p>
+    <p class="mut">Quem vender em todas as semanas do filme ganha o direito de enviar uma foto para o cartaz oficial, publicado no Portal Parceiro.</p>
     <div class="cartaz-wrap"><div class="cartaz" id="cartaz"></div><div id="cartaz-info"></div></div>
   </div>
   <div class="card">
@@ -260,7 +290,7 @@ body.modo-roleta #v-roda{padding:12px}
 <section id="v-roda" class="card hide roda-grid">
   <div class="roda-info">
     <p class="serie">Parceiros: <em>O Filme</em></p>
-    <p class="temp"><b id="roda-temp">Parte 1</b> · BB Consórcios</p>
+    <p class="temp"><b id="roda-temp">Parceiros: O Filme</b> · BB Consórcios</p>
     <h2>Hora de girar!</h2>
     <p class="mut small" id="roda-prop"></p>
     <p class="res" id="res" aria-live="polite"></p>
@@ -330,39 +360,61 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <p class="mut" id="cad-txt"></p>
     <div class="row"><button class="ghost" id="b-cad">Liberar cadastro</button><span id="cad-msg" class="mut small"></span></div>
   </div>
+  <div class="card" id="ctl">
+    <h2>Controle da roleta</h2>
+    <p class="mut" id="ctl-sub"></p>
+    <div class="kpis" id="ctl-kpis"></div>
+    <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Prêmio</th><th>Saíram hoje</th><th>Saíram na semana</th><th>Restam na semana</th><th>Saíram no filme</th><th>Restam no filme</th><th>A validar</th><th>A entregar</th><th>Entregues</th></tr></thead><tbody id="ctl-tb"></tbody></table></div>
+    <div class="row" style="margin-top:12px"><button class="ghost" id="b-ctl">Baixar controle (CSV)</button><span id="ctl-msg" class="mut small"></span></div>
+    <h3 style="margin:22px 0 4px">Mensagem para o canal</h3>
+    <p class="mut small" style="margin-top:0">O texto usa os números deste momento. Você pode ajustar antes de copiar.</p>
+    <div class="row"><select id="msg-tipo" aria-label="Tipo de mensagem" style="width:auto"><option value="semana">Balanço da semana</option><option value="hoje">Prêmios de hoje</option><option value="grandes">Prêmios grandes do filme</option></select><button class="ghost" id="b-msg-at">Atualizar números</button></div>
+    <textarea id="msg-txt" rows="15" aria-label="Mensagem para o canal" style="width:100%;margin-top:10px;font:inherit;line-height:1.45;background:var(--bg,#0a0f2c);color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px"></textarea>
+    <div class="row" style="margin-top:10px"><button id="b-msg">Copiar mensagem</button><span id="msg-ok" class="mut small"></span></div>
+  </div>
+  <div class="card">
+    <h2>Conferência com o NewCon</h2>
+    <p class="mut">Envie o relatório do NewCon em CSV. O servidor cruza proposta, vendedor e data de adesão. Primeiro você vê o resultado; só depois confirma.</p>
+    <p class="mut small">Colunas procuradas: proposta, data de adesão, chave P do vendedor e 1ª parcela paga (sim ou não). Em planilha do Excel, use Salvar como CSV.</p>
+    <input id="nc-arq" type="file" accept=".csv,.txt,text/csv">
+    <p id="nc-col" class="mut small"></p><p id="nc-res" style="font-weight:700"></p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Proposta</th><th>Vendedor</th><th>Prêmio</th><th>Resultado</th><th>Motivo</th></tr></thead><tbody id="nc-tb"></tbody></table></div>
+    <div class="row" style="margin-top:12px"><button id="b-nc" class="hide">Confirmar e gravar</button><span id="nc-msg" class="mut small"></span></div>
+  </div>
+  <div class="card">
+    <h2>Chaves P habilitadas</h2>
+    <p id="ch-sit"></p>
+    <p class="mut small">Cole uma chave por linha. Se quiser, coloque a empresa depois de ponto e vírgula. Exemplo: P1234567;Empresa X</p>
+    <textarea id="ch-txt" rows="4" aria-label="Chaves P" style="width:100%;font:inherit;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:10px;padding:12px"></textarea>
+    <div class="row" style="margin-top:10px"><button id="b-ch">Habilitar chaves</button><span id="ch-msg" class="mut small"></span></div>
+  </div>
   <div class="card">
     <h2>Relatório de giros e prêmios</h2>
     <div class="kpis" id="kpis"></div>
     <div class="row" style="margin-top:14px">
       <select id="flt" style="width:auto"><option value="">Todos os status</option></select>
-      <button class="ghost" id="b-csv">Copiar relatório (CSV)</button><button class="ghost" id="b-backup">Baixar backup completo</button><span id="csv-msg" class="mut small"></span>
+      <input id="busca" placeholder="Buscar nome, chave, CPF ou proposta" aria-label="Buscar" style="width:auto;flex:1 1 220px"><button class="ghost" id="b-csv">Baixar relatório (CSV)</button><button class="ghost" id="b-backup">Baixar backup completo</button><span id="csv-msg" class="mut small"></span>
     </div>
     <div class="scroll" style="margin-top:12px">
       <table class="stack"><thead><tr><th>Giro</th><th>Vendedor</th><th>Chave P</th><th>CPF</th><th>Parceiro</th><th>Proposta</th><th>Venda</th><th>Segmento</th><th>Crédito</th><th>Quiz</th><th>Prêmio</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table>
-    </div>
-    <p class="mut small">Entregue o prêmio só depois de conferir a proposta na base e a 1ª parcela paga. O celular e as motos elétricas são pagos com cota de consórcio quitada e contemplada, sem custo para o ganhador, em até 60 dias da conquista.</p>
+    </div><p id="tb-n" class="mut small"></p>
+    <p class="mut small">Entregue o prêmio só depois de conferir a proposta na base e a 1ª parcela paga. As cartas de crédito saem de cota contratada em nome do vendedor, contemplada e quitada. Recusada (cota cancelada ou não confirmada) devolve o prêmio ao estoque. Irregular (proposta fictícia, de outro vendedor ou com adesão no NewCon fora da semana) também devolve o prêmio e bloqueia o vendedor até o próximo filme; se ele repetir em outro filme, sai da campanha.</p>
   </div>
   <div class="card">
     <h2>Cartaz do Filme</h2>
-    <p class="mut">Vendedores com venda em todas as semanas da parte podem enviar uma foto depois que ela terminar. Aprove as fotos que vão para o cartaz publicado no Portal Parceiro.</p>
-    <div class="grid2">
-      <div><label for="t-nome">Parte do filme</label><input id="t-nome"></div>
-      <div><label for="t-ini">Início</label><input id="t-ini" type="date"></div>
-      <div><label for="t-fim">Fim</label><input id="t-fim" type="date"></div>
-    </div>
-    <div class="row" style="margin-top:12px"><button id="b-temp">Salvar parte</button><span id="temp-msg" class="mut small"></span></div>
-    <p class="mut small" id="temp-info"></p>
+    <p class="mut">Vendedores com venda em todas as semanas do filme, com as propostas validadas, podem enviar uma foto até 15 dias depois que ele terminar. Aprove as fotos que vão para o cartaz publicado no Portal Parceiro.</p>
+    <div class="row"><label for="t-f" style="margin:0">Filme</label><select id="t-f" style="width:auto"></select></div>
     <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com venda</th><th>Foto</th><th>Situação da foto</th></tr></thead><tbody id="tb4"></tbody></table></div>
   </div>
   <div class="card">
     <h2>Constância do mês</h2>
     <p class="mut" id="cons-adm-sub"></p>
-    <div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com giro</th><th>Selo</th><th>Giro bônus</th><th>Acesso</th></tr></thead><tbody id="tb3"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Vendedor</th><th>Chave P</th><th>Semanas com giro</th><th>Selo</th><th>Acesso</th></tr></thead><tbody id="tb3"></tbody></table></div>
   </div>
   <div class="card">
     <h2>Ocorrências</h2>
     <p class="mut">Propostas repetidas, propostas sem giro pelo limite semanal, quizzes reprovados, acessos e alterações da administração.</p>
-    <div class="row"><button class="ghost" id="b-csv2">Copiar ocorrências (CSV)</button><span id="csv2-msg" class="mut small"></span></div>
+    <div class="row"><button class="ghost" id="b-csv2">Baixar ocorrências (CSV)</button><span id="csv2-msg" class="mut small"></span></div>
     <div class="scroll" style="margin-top:12px">
       <table class="stack"><thead><tr><th>Data</th><th>Tipo</th><th>Quem</th><th>Proposta</th><th>Detalhe</th></tr></thead><tbody id="tb2"></tbody></table>
     </div>
@@ -375,49 +427,15 @@ td select{padding:6px;font-size:14px;min-width:160px}
     <div class="row" style="margin-top:12px"><button id="b-qv">Salvar validação</button><span id="qv-msg" class="mut small"></span></div>
   </div>
   <div class="card">
-    <h2>Chances da roleta</h2>
-    <p class="mut">Peso relativo de cada prêmio. O celular e as duas motos elétricas têm limite mensal em toda a campanha (padrão: 1 celular, 2 motos de 32 km/h e 2 motos acima de 32 km/h); atingido o limite, o prêmio deixa de sair até o mês seguinte. O ingresso de cinema também tem limite mensal (padrão: 30 por mês, somando todos os vendedores); atingido o limite, deixa de sair até o mês seguinte.</p>
-    <p id="cel-mes" class="small"></p>
-    <div class="grid2"><div><label for="w-cinemes">Limite de ingressos de cinema por mês</label><input id="w-cinemes" type="number" min="0" step="1"></div><div><label for="lim-cel">Celulares por mês</label><input id="lim-cel" type="number" min="0" step="1"></div><div><label for="lim-mt1">Motos elétricas 32 km/h por mês</label><input id="lim-mt1" type="number" min="0" step="1"></div><div><label for="lim-mt2">Motos elétricas acima de 32 km/h por mês</label><input id="lim-mt2" type="number" min="0" step="1"></div></div>
-    <div class="grid2" id="pesos"></div>
-    <div class="row" style="margin-top:12px"><button id="b-pesos">Salvar chances</button><span id="pesos-msg" class="mut small"></span></div>
-  </div>
-  <style>
-  .simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
-  .simres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:16px}
-  .simres div{background:#0b1640;border:1px solid var(--line);border-radius:12px;padding:12px}
-  .sorte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
-  .sorte .gp{background:#0b1640;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px}
-  .sorte .gp h4{margin:0 0 4px;font-size:16px}
-  .sorte .gp .dois{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-  .sorte .gp p{margin:8px 0 0;font-size:14px;line-height:1.45}
-  .simres b{display:block;font-size:24px;font-weight:900;color:var(--acc)}
-  </style>
-  <div class="card">
-    <h2>Simulador de custo da parte</h2>
-    <p class="mut">Lance o preço de cada prêmio e o volume esperado. O custo usa as chances salvas da roleta, já considera o "Gire de novo", o limite mensal de ingressos de cinema e mostra o celular e as motos na quantidade máxima do mês e no valor esperado pela sorte. O carro elétrico não entra aqui: ele não sai na roleta.</p>
-    <div class="simg">
-      <div><label for="sim-ponto">Preço do ponto Livelo (R$)</label><input id="sim-ponto" type="number" min="0" step="0.01"></div>
-      <div><label for="sim-brinde">Preço do brinde (R$)</label><input id="sim-brinde" type="number" min="0" step="1"></div>
-      <div><label for="sim-cine">Preço do ingresso de cinema (R$)</label><input id="sim-cine" type="number" min="0" step="1"></div>
-      <div><label for="sim-cel">Preço do celular (R$)</label><input id="sim-cel" type="number" min="0" step="100"></div>
-      <div><label for="sim-mt1">Preço da moto 32 km/h (R$)</label><input id="sim-mt1" type="number" min="0" step="100"></div>
-      <div><label for="sim-mt2">Preço da moto acima de 32 km/h (R$)</label><input id="sim-mt2" type="number" min="0" step="100"></div>
-      <div><label for="sim-vol">Propostas com giro por mês</label><input id="sim-vol" type="number" min="0" step="10"></div>
-    </div>
-    <h3 style="margin:20px 0 4px">Sorte dos grandes prêmios</h3>
-    <p class="mut small" style="margin:0 0 10px">Quanto maior a sorte, mais fácil o prêmio sair em cada giro. A quantidade é o teto do mês: quando ela acaba, o prêmio só volta no mês seguinte. Sorte 0 tira o prêmio da roleta.</p>
-    <div class="sorte" id="sorte"></div>
-    <div class="row" style="margin-top:12px"><button id="b-sorte" type="button">Salvar sorte e quantidades</button><span id="sorte-msg" class="mut small"></span></div>
-    <div class="row" style="margin-top:12px"><button id="b-precos">Salvar preços</button><span id="sim-msg" class="mut small"></span></div>
-    <div class="simres" id="sim-res"></div>
-    <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Prêmio</th><th>Custo unitário</th><th>Chance final por proposta</th><th>A cada 1.000 propostas</th><th>Custo médio por proposta</th></tr></thead><tbody id="sim-tb"></tbody></table></div>
-    <p class="mut small" id="sim-real"></p>
+    <h2>Calendário de prêmios</h2>
+    <p class="mut">Cada semana tem uma quantidade fixa de cada prêmio, dividida em lotes de segunda a sexta-feira. O que não sai em um dia passa para o seguinte, e nenhum prêmio sai antes da hora. As quantidades vêm do regulamento e não são alteradas pelo painel.</p>
+    <div class="row"><label for="cal-v" style="margin:0">Ver por</label><select id="cal-v" style="width:auto"><option value="filme">Filme</option><option value="mes" selected>Mês</option><option value="semana">Semana</option></select><button class="ghost" id="b-cal" type="button">Baixar calendário (CSV)</button><span id="cal-msg" class="mut small"></span></div>
+    <div class="scroll" style="margin-top:12px"><table><thead><tr id="cal-th"></tr></thead><tbody id="cal-tb"></tbody></table></div>
   </div>
 
 </section>
 </main>
 
-<script src="app.js?v=202612221930"></script>
+<script src="app.js?v=202612311"></script>
 </body>
 </html>

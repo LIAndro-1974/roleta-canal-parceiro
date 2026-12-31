@@ -1,11 +1,11 @@
 // Roleta do Canal Parceiro · BB Consórcios
-// Telas do app. Toda regra que vale prêmio roda no banco (supabase/schema.sql).
+// Telas do app. Toda regra que vale prêmio roda no servidor: aqui não há regra, estoque, chance nem gabarito.
 {
 const CFG = window.ROLETA_CONFIG || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl = n => Number(n || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0});
-const dt = t => t ? new Date(t).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'}) : '';
+const dt = t => t ? new Date(t).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short', timeZone:'America/Sao_Paulo'}) : '';
 const DIA = 864e5, pad = n => String(n).padStart(2,'0');
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const nomeMes = k => k ? MESES[+k.slice(5)-1] + ' de ' + k.slice(0,4) : '';
@@ -14,7 +14,10 @@ const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad
 const ddmm = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth()+1); };
 const semana = t => { const x = new Date(t); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return x.getTime(); };
 const mes = t => { const x = new Date(t); return x.getFullYear() + '-' + pad(x.getMonth()+1); };
-const mesSemana = t => mes(semana(t) + 3*DIA);
+const mesSemana = t => mes(semana(t)); // a semana pertence ao mês em que começa
+// o dia que vale é o do servidor (Brasília), não o do aparelho
+let diaServidor = null; const hojeMs = () => isoLocal(diaServidor || hojeISO()) + DIA/2;
+const nf = n => Number(n || 0).toLocaleString('pt-BR');
 const views = ['v-entrar','v-recuperar','v-cad','v-home','v-quiz','v-roda','v-fim','v-login','v-admin'];
 const show = v => { document.body.classList.toggle('modo-roleta', v === 'v-roda'); views.forEach(x => $(x).classList.toggle('hide', x !== v)); $('status').classList.add('hide'); window.scrollTo(0,0); if (typeof renderTeaser === 'function') renderTeaser(); };
 const msg = (el, t, ok) => { $(el).textContent = t; $(el).classList.toggle('hide', !t); $(el).classList.toggle('okmsg', !!ok); };
@@ -22,16 +25,16 @@ const reChaveP = /^P\d{7}$/, reLogin = /^F\d{7}$/, reSenha = /^(?=.*[A-Za-z])(?=
 const DOM = CFG.EMAIL_DOMINIO || 'roleta-canalparceiro.com.br';
 const emailVend = c => c.toLowerCase() + '@vendedor.' + DOM, emailAdm = c => c.toLowerCase() + '@admin.' + DOM;
 
+// aparência da roleta. A chance de cada prêmio não está aqui: o sorteio é do servidor.
 const PREMIOS = [
- {id:'l500',label:'500 pontos Livelo'},{id:'brinde',label:'Brinde BB Consórcios'},{id:'l1000',label:'1.000 pontos Livelo'},
- {id:'again',label:'Gire de novo!'},{id:'l3000',label:'3.000 pontos Livelo'},{id:'cine',label:'Ingresso de cinema'},{id:'cel',label:'1 celular'},
- {id:'mt1',label:'Moto elétrica 32 km/h'},{id:'mt2',label:'Moto elétrica acima de 32 km/h'}];
-// grandes prêmios: limite mensal e cor própria na roleta (o limite que vale é o do banco)
-const GP=['cel','mt1','mt2'],GPN={cel:'Celular',mt1:'Moto elétrica 32 km/h',mt2:'Moto elétrica acima de 32 km/h'},GPC={cel:'#0a7d3b',mt1:'#f07c12',mt2:'#2563eb'};
-const LIM_PADRAO = { cel: 1, mt1: 2, mt2: 2, cine: 30 };
-const SEGS=['l500','brinde','l1000','again','l500','l3000','mt1','l1000','cine','again','brinde','l1000','cel','l500','l3000','brinde','l1000','mt2','cine','brinde','l3000','l1000','l500','again'];
-const ROT={l500:'500 LIVELO',brinde:'BRINDE BBC',l1000:'1.000 LIVELO',again:'GIRE +1',l3000:'3.000 LIVELO',cine:'CINEMA',cel:'CELULAR',mt1:'MOTO 32 KM/H',mt2:'MOTO >32 KM/H'};
-const STATUS = ['Aguardando validação','Validada – a entregar','Entregue','Recusada'];
+ {id:'viagem',nome:'Viagem para casal',rot:'VIAGEM',v:9000,cor:'#ffd400',txt:'#0b1640'},{id:'tv85',nome:'Smart TV 85" 4K',rot:'TV 85"',v:7500,cor:'#c8102e'},
+ {id:'note',nome:'Notebook',rot:'NOTEBOOK',v:5500,cor:'#7a3cc2'},{id:'ps5',nome:'PlayStation 5',rot:'PLAYSTATION 5',v:5100,cor:'#0a7d3b'},
+ {id:'watch',nome:'Apple Watch',rot:'APPLE WATCH',v:5000,cor:'#b8480a'},{id:'jbl',nome:'JBL Boombox 4',rot:'BOOMBOX 4',v:3500,cor:'#0a7f7a'},
+ {id:'l5000',nome:'5.000 pontos Livelo',rot:'5.000 LIVELO',cor:'#2b4fc7'},{id:'l3000',nome:'3.000 pontos Livelo',rot:'3.000 LIVELO',cor:'#1f3a9e'},{id:'l2000',nome:'2.000 pontos Livelo',rot:'2.000 LIVELO',cor:'#14286e'}];
+const PR = Object.fromEntries(PREMIOS.map(p => [p.id, p]));
+const SEGS=['l2000','jbl','l3000','ps5','l2000','l5000','note','l2000','l3000','tv85','l2000','watch','l5000','l3000','viagem','l2000','jbl','l3000','ps5','l5000','note','l2000','l3000','watch'];
+const STATUS = ['Aguardando validação','Validada – a entregar','Entregue','Recusada','Irregular: vendedor bloqueado'];
+const devolve = s => s === STATUS[3] || s === STATUS[4];
 const FOTO_ST = ['Em análise','Aprovada para o cartaz','Recusada: envie outra foto'];
 const SELOS = [[4,'Estrela do Filme'],[3,'Protagonista'],[2,'Em Cena'],[1,'Estreia']];
 const selo = n => n > 0 ? (SELOS.find(([m]) => n >= m) || SELOS[3])[1] : '';
@@ -49,7 +52,7 @@ if (!window.supabase || !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || CFG.SUPAB
 // a sessão fica só nesta aba: ao fechar, o próximo acesso começa do zero (bom para aparelho compartilhado)
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { storage: window.sessionStorage, persistSession: true } });
 
-let campanha = { aberta: false }, painel = null, perfil = null, temp = {nome:'Parte 1', ini:'2027-01-02', fim:'2027-03-31'};
+let campanha = { aberta: false }, painel = null, perfil = null, temp = {n:1, nome:'Parceiros: O Filme', ini:'2027-01-04', fim:'2027-03-31'};
 let atual = null, quizSet = [], respostas = [], quizFase = 'responder', rot = 0, girando = false, fim = false, ultimoPremio = null, papel = null, adm = null;
 
 async function rpc(nome, args) {
@@ -63,20 +66,15 @@ const erroTxt = e => e && e.negocio ? e.message : 'Não foi possível concluir a
 // ---------- semanas e constância (exibição; as regras valem no servidor) ----------
 function semanasDoMes(k) { const [y,m] = k.split('-').map(Number); let w = semana(new Date(y,m-1,1).getTime()); const out = [];
   for (let i = 0; i < 7; i++, w = semana(w + 7*DIA + DIA/2)) { const mk = mesSemana(w); if (mk === k) out.push(w); else if (mk > k) break; } return out; }
-const girosValidos = () => (painel?.giros || []).filter(g => !g.bonus_mes && g.status !== 'Recusada').map(g => ({...g, t: isoLocal(g.dia)}));
+const girosValidos = () => (painel?.giros || []).filter(g => !devolve(g.status)).map(g => ({...g, t: isoLocal(g.dia)}));
 function sequencia(gv, ref) { const at = new Set(gv.map(g => semana(g.t))); let w = semana(ref); if (!at.has(w)) w = semana(w - 7*DIA + DIA/2); let n = 0;
   while (at.has(w)) { n++; w = semana(w - 7*DIA + DIA/2); } return n; }
 function semanasTemp() { const a = isoLocal(temp.ini), b = isoLocal(temp.fim); if (!(b >= a)) return []; let w = semana(a); const out = [];
-  for (let i = 0; i < 60 && w <= b; i++, w = semana(w + 7*DIA + DIA/2)) { const q = w + 3*DIA; if (q >= a && q < b + DIA) out.push(w); } return out; }
-function estadoTemp(gv) { const ws = semanasTemp(), agora = Date.now(), at = new Set(gv.map(g => semana(g.t)));
+  for (let i = 0; i < 60 && w <= b; i++, w = semana(w + 7*DIA + DIA/2)) { if (w >= a) out.push(w); } return out; }
+function estadoTemp(gv) { const ws = semanasTemp(), agora = hojeMs(), at = new Set(gv.map(g => semana(g.t)));
   const feitas = ws.filter(w => at.has(w)).length, perdida = ws.find(w => w + 7*DIA <= agora && !at.has(w));
   return { ws, feitas, perdida, acabou: agora >= isoLocal(temp.fim) + DIA, comecou: agora >= isoLocal(temp.ini) }; }
-// sessão = semana da temporada (1, 2, 3...); 0 = fora da temporada
-function episodio() { const a = isoLocal(temp.ini), b = isoLocal(temp.fim), hoje = Date.now(); if (hoje < a || hoje >= b + DIA) return 0;
-  // se a temporada começa no meio da semana, esses dias entram no Sessão 1 junto com a semana seguinte (ex.: 02/01 a 10/01)
-  const base = semana(a) === a ? a : semana(a) + 7*DIA;
-  return hoje < base ? 1 : Math.floor((semana(hoje) - base) / (7*DIA) + 0.5) + 1; }
-const tituloTemp = () => { if (!campanha.aberta) return temp.nome + ' · Estreia em ' + ddmm(isoLocal(temp.ini)); const e = episodio(); return temp.nome + (e ? ' · Sessão ' + e : ''); };
+const tituloTemp = () => { const e = semanasTemp().indexOf(semana(hojeMs())); return temp.nome + (campanha.aberta ? (e >= 0 ? ' · Semana ' + (e+1) : '') : ' · Estreia em ' + ddmm(isoLocal(temp.ini))); };
 function atualizaCabecalho() { $('hdr-temp').textContent = tituloTemp();
   $('hdr-extra').textContent = ' · ' + ddmm(isoLocal(temp.ini)) + ' a ' + ddmm(isoLocal(temp.fim)) + '/' + temp.fim.slice(0,4) + ' · BB Consórcios'; }
 const chamar = () => (perfil?.apelido || '').trim() || (perfil?.nome || '').split(' ')[0] || 'Vendedor';
@@ -89,10 +87,10 @@ function desenha() {
   h += `<g>${Array.from({length:24}, (_, k) => { const [x,y] = P(95.5, k*15 + 7.5); return `<circle class="lamp" cx="${x}" cy="${y}" r="1.9"/>`; }).join('')}</g>`;
   SEGS.forEach((id, i) => {
     const a0 = i*st, a1 = (i+1)*st, [x0,y0] = P(R,a0), [x1,y1] = P(R,a1), [x2,y2] = P(r0,a1), [x3,y3] = P(r0,a0);
-    const cor = GPC[id] || (i % 2 ? '#111111' : '#c8102e');
+    const cor = PR[id].cor, rt = PR[id].rot;
     h += `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z" fill="${cor}" stroke="#d4af37" stroke-width=".6"/>`;
     const mid = a0 + st/2, ym = cy - (R + r0)/2 - 2;
-    h += `<g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${ym}" transform="rotate(-90 ${cx} ${ym})" text-anchor="middle" dominant-baseline="central" font-family="Archivo" font-weight="800" font-size="${ROT[id].length > 9 ? 5.6 : 6.4}" fill="#fff">${esc(ROT[id])}</text></g>`;
+    h += `<g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${ym}" transform="rotate(-90 ${cx} ${ym})" text-anchor="middle" dominant-baseline="central" font-family="Archivo" font-weight="800" font-size="${rt.length > 11 ? 5.4 : rt.length > 9 ? 5.8 : 6.8}" fill="${PR[id].txt || '#fff'}">${esc(rt)}</text></g>`;
   });
   h += `<circle cx="100" cy="100" r="${r0}" fill="#1a0f06" stroke="#d4af37" stroke-width="1.2"/><g stroke="#d4af37" stroke-width="3" stroke-linecap="round"><line x1="100" y1="80" x2="100" y2="120"/><line x1="80" y1="100" x2="120" y2="100"/></g><circle cx="100" cy="100" r="7" fill="#d4af37"/><circle cx="100" cy="100" r="3" fill="#fff6d0"/>`;
   $('wheel').innerHTML = h;
@@ -115,55 +113,52 @@ function anima(ate, dur) {
     requestAnimationFrame(passo); });
 }
 async function girar() {
-  if (girando) return; girando = true; $('b-girar').disabled = true; $('res').textContent = ''; $('res-txt').textContent = ''; $('res').classList.remove('pop');
+  if (girando) return; girando = true; $('b-girar').disabled = true; $('res').textContent = ''; $('res-txt').textContent = 'Preparando seu giro…'; $('res').classList.remove('pop');
   let r;
   try { r = await rpc('girar', { p_sessao: atual.sessao }); }
-  catch (e) { $('res-txt').textContent = erroTxt(e); girando = false; $('b-girar').disabled = false; return; }
+  catch (e) { $('res-txt').textContent = erroTxt(e); girando = false; $('b-girar').disabled = false; if (e.negocio) { $('b-girar').classList.add('hide'); setTimeout(voltaInicio, 5000); } return; }
+  $('res-txt').textContent = '';
   const casas = SEGS.map((id, j) => id === r.premio_id ? j : -1).filter(j => j >= 0), j = casas[Math.floor(Math.random()*casas.length)];
   const seg = 360/SEGS.length, centro = j*seg + seg/2, jit = (Math.random() - .5)*seg*.5;
   const alvo = rot + 360*(16 + Math.floor(Math.random()*3)) + (((360 - centro - jit) - (rot % 360)) % 360 + 360) % 360;
   $('wbox').classList.add('spin'); await anima(alvo, 10000); $('wbox').classList.remove('spin');
   void $('res').offsetWidth; $('res').classList.add('pop');
-  if (r.premio_id === 'again') { $('res').textContent = 'Gire de novo!'; $('res-txt').textContent = 'A roleta te deu mais uma chance. Gire outra vez!';
-    som(660, .12, .08); som(990, .18, .08, .12); girando = false; $('b-girar').disabled = false; return; }
-  $('res').textContent = r.premio; $('res-txt').textContent = 'Parabéns!';
+  $('res').textContent = r.grande ? 'Carta de crédito de ' + brl(PR[r.premio_id].v) : r.nome; $('res-txt').textContent = r.grande ? 'Parabéns! Valor de referência: ' + r.nome + '.' : 'Parabéns!';
   [523,659,784,1047].forEach((f, k) => som(f, .22, .08, k*.12)); confete();
   $('b-girar').classList.add('hide'); ultimoPremio = r;
-  const antes = sequencia(girosValidos(), Date.now()), semanaNova = !atual.bonus && !girosValidos().some(g => semana(g.t) === semana(Date.now()));
-  await carregaPainel();
-  const depois = sequencia(girosValidos(), Date.now());
+  const antes = sequencia(girosValidos(), hojeMs()), semanaNova = !girosValidos().some(g => semana(g.t) === semana(hojeMs()));
+  try { await carregaPainel(); } catch (e) {}
+  const depois = sequencia(girosValidos(), hojeMs());
   setTimeout(() => encerra(r, semanaNova && selo(depois) !== selo(antes) ? selo(depois) : '', depois), 2200);
   girando = false;
 }
 function evolucao() {
-  const gv = girosValidos(), agora = Date.now(), k = mesSemana(agora), ws = semanasDoMes(k), at = new Set(gv.map(g => semana(g.t))), seq = sequencia(gv, agora);
-  const feitas = ws.filter(w => at.has(w)).length, perdidas = ws.filter(w => w + 7*DIA <= agora && !at.has(w)), futuras = ws.filter(w => w > semana(agora));
+  const gv = girosValidos(), agora = hojeMs(), k = mesSemana(agora), ws = semanasDoMes(k), at = new Set(gv.map(g => semana(g.t))), seq = sequencia(gv, agora);
+  const feitas = ws.filter(w => at.has(w)).length, perdidas = ws.filter(w => w + 7*DIA <= agora && !at.has(w));
   const prox = [[1,'Em Cena'],[2,'Protagonista'],[3,'Estrela do Filme']].find(([n]) => seq === n);
   const pSelo = seq >= 4 ? 'Você está no selo máximo, Estrela do Filme. Mantenha a sequência!' : prox ? `Próximo selo: <b>${esc(prox[1])}</b>. Gire também na semana de ${ddmm(semana(agora) + 7*DIA)} a ${ddmm(semana(agora) + 13*DIA)}.` : 'Gire nesta semana para ganhar o selo Estreia.';
-  let pBonus;
-  if (perdidas.length) pBonus = `Neste mês ficou sem giro a semana de ${ddmm(perdidas[0])}, então o giro bônus de ${esc(nomeMes(k))} não sai mais. No mês seguinte começa uma nova chance: gire em todas as semanas.`;
-  else if (!futuras.length && feitas === ws.length) pBonus = `<b>Giro bônus garantido!</b> Você girou em todas as ${ws.length} semanas de ${esc(nomeMes(k))}. Ele fica disponível quando o mês fechar.`;
-  else pBonus = `Para o <b>giro bônus</b> de ${esc(nomeMes(k))}: ${feitas} de ${ws.length} semanas feitas. Falta${futuras.length > 1 ? 'm' : ''} ${futuras.length} semana${futuras.length > 1 ? 's' : ''}: ${futuras.map(w => ddmm(w) + ' a ' + ddmm(w + 6*DIA)).join(' · ')}.`;
+  const pBonus = perdidas.length ? `Em ${esc(nomeMes(k))} você girou em ${feitas} de ${ws.length} semanas. Retome a sequência na próxima venda.` : `${esc(nomeMes(k))}: ${feitas} de ${ws.length} semanas com giro. Continue assim!`;
   const e = estadoTemp(gv);
-  const pCartaz = e.ws.length && e.comecou ? `<p class="passo">Cartaz da ${esc(temp.nome)}: ${e.feitas} de ${e.ws.length} semanas com venda. ${e.perdida ? 'Nesta parte o cartaz não sai mais, mas a próxima vem aí.' : 'Venda em todas as semanas para ganhar seu lugar no cartaz.'}</p>` : '';
-  return `<h3>Sua evolução na Parte 1</h3><p class="mut small" style="margin:0">${seq ? `Selo atual: <b style="color:var(--acc)">${esc(selo(seq))}</b> · ${seq} semana${seq > 1 ? 's' : ''} seguida${seq > 1 ? 's' : ''}` : 'Ainda sem selo'}</p>
+  const pCartaz = e.ws.length && e.comecou ? `<p class="passo">Cartaz de ${esc(temp.nome)}: ${e.feitas} de ${e.ws.length} semanas com venda. ${e.perdida ? 'Neste filme o cartaz não sai mais, mas o próximo vem aí.' : 'Venda em todas as semanas para ganhar seu lugar no cartaz.'}</p>` : '';
+  return `<h3>Sua evolução no filme</h3><p class="mut small" style="margin:0">${seq ? `Selo atual: <b style="color:var(--acc)">${esc(selo(seq))}</b> · ${seq} semana${seq > 1 ? 's' : ''} seguida${seq > 1 ? 's' : ''}` : 'Ainda sem selo'}</p>
     <div class="sems">${ws.map((w, i) => `<div class="sem${at.has(w) ? ' on' : ''}${w === semana(agora) ? ' atual' : ''}"><b>${at.has(w) ? '✓' : (w + 7*DIA <= agora ? '✗' : '·')}</b>Semana ${i+1}<br><span class="mut small">${ddmm(w)} a ${ddmm(w + 6*DIA)}</span></div>`).join('')}</div>
     <p class="passo">${pSelo}</p><p class="passo">${pBonus}</p>${pCartaz}`;
 }
 function encerra(r, novoSelo, seq) {
-  $('fim-premio').textContent = r.premio;
-  $('fim-regra').textContent = (['mt1','mt2'].includes(r.premio_id) ? 'A moto elétrica é paga com uma cota de consórcio quitada e contemplada, sem custo adicional para você, e entregue em até 60 dias após a conquista. ' : r.premio_id === 'cine' ? 'O ingresso é enviado como voucher digital ao seu e-mail cadastrado, em até 30 dias após a validação. ' : r.premio_id === 'cel' ? 'O celular é pago com uma cota de consórcio de Outros Bens Móveis quitada e contemplada, sem custo adicional para você, e entregue em até 60 dias após a conquista. ' : '')
+  $('fim-premio').textContent = r.grande ? 'Carta de crédito de ' + brl(PR[r.premio_id].v) : r.nome;
+  $('fim-regra').textContent = (r.grande ? `A BB Consórcios contrata uma cota em seu nome, contempla e quita, sem custo para você. ${r.nome} é só a referência de valor: use a carta no que preferir, dentro das regras do consórcio, e pague a diferença se escolher algo mais caro. ` : '')
     + 'O prêmio é liberado depois que a BB Consórcios validar a proposta e a 1ª parcela estiver paga.';
   $('fim-selo').innerHTML = novoSelo ? `<span class="selo">Novo selo: ${esc(novoSelo)} <small>${seq} semana${seq > 1 ? 's' : ''} seguida${seq > 1 ? 's' : ''}</small></span>` : '';
   $('fim-evo').innerHTML = evolucao();
   $('fim-msg').textContent = TCHAU[Math.floor(Math.random()*TCHAU.length)](chamar());
   const rest = Math.max(0, 2 - girosSemana());
-  $('fim-prox').textContent = rest > 0 ? `Você ainda tem ${rest} giro${rest > 1 ? 's' : ''} nesta semana. Vendeu outra proposta? Registre e gire de novo.` : `Você usou seus 2 giros desta semana. Na segunda-feira (${ddmm(semana(Date.now()) + 7*DIA)}) tem giro novo: siga vendendo!`;
+  $('fim-prox').textContent = rest > 0 ? `Você ainda tem ${rest} giro${rest > 1 ? 's' : ''} nesta semana. Vendeu outra proposta? Registre e gire de novo.` : `Você usou seus 2 giros desta semana. Na segunda-feira (${ddmm(semana(hojeMs()) + 7*DIA)}) tem giro novo: siga vendendo!`;
   $('b-inicio').textContent = rest > 0 ? 'Registrar outra venda' : 'Voltar ao início';
   atual = null; fim = true; show('v-fim');
 }
 $('b-girar').addEventListener('click', girar);
-$('b-inicio').addEventListener('click', () => { fim = false; atual = null; home(); });
+$('b-inicio').addEventListener('click', voltaInicio);
+async function voltaInicio() { fim = false; atual = null; try { await carregaPainel(); } catch (e) {} home(); }
 $('b-sair').addEventListener('click', () => sair());
 
 // ---------- quiz ----------
@@ -171,10 +166,10 @@ function mostraQuiz(questoes) {
   quizSet = questoes; respostas = questoes.map(() => null);
   $('qs').innerHTML = quizSet.map((q, qi) => `<div class="q"><b>${qi+1}. ${esc(q.pergunta)}</b>${q.opcoes.map((o, oi) => `<button type="button" class="opt" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`).join('')}</div>`).join('');
   quizFase = 'responder'; $('b-quiz').textContent = 'Conferir respostas'; $('b-quiz').disabled = false; msg('quiz-msg', '');
-  $('quiz-prop').textContent = atual.bonus ? 'Giro bônus da Constância · ' + nomeMes(atual.bonus) : 'Proposta ' + atual.num + ' · venda em ' + ddmm(isoLocal(atual.dataVenda)) + ' · ' + atual.seg + ' · ' + brl(atual.val);
+  $('quiz-prop').textContent = 'Proposta ' + atual.num + ' · venda em ' + ddmm(isoLocal(atual.dataVenda)) + ' · ' + atual.seg + ' · ' + brl(atual.val);
   show('v-quiz');
 }
-function abreRoleta() { $('roda-temp').textContent = tituloTemp(); $('roda-prop').textContent = atual.bonus ? 'Giro bônus da Constância' : 'Proposta ' + atual.num;
+function abreRoleta() { $('roda-temp').textContent = tituloTemp(); $('roda-prop').textContent = 'Proposta ' + atual.num;
   $('res').textContent = ''; $('res-txt').textContent = ''; $('b-girar').classList.remove('hide'); $('b-girar').disabled = false; desenha(); show('v-roda'); }
 $('qs').addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b || quizFase !== 'responder') return; const q = +b.dataset.q; respostas[q] = +b.dataset.o;
   document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(x => x.classList.toggle('sel', x === b)); });
@@ -216,12 +211,12 @@ $('f-entrar').addEventListener('submit', async e => { e.preventDefault();
   } catch (err) { msg('ent-err', erroTxt(err)); }
   $('b-entrar').disabled = false;
 });
-async function carregaPainel() { await carregaCampanha(); painel = await rpc('meu_painel'); perfil = painel.vendedor; if (painel.temporada) temp = painel.temporada; atualizaCabecalho(); }
+async function carregaPainel() { await carregaCampanha(); painel = await rpc('meu_painel'); perfil = painel.vendedor; diaServidor = painel.hoje || diaServidor; saldo = painel.saldo; if (painel.temporada) temp = painel.temporada; atualizaCabecalho(); }
 async function entrouVendedor() { limpaLogins(); $('nsair').classList.remove('hide'); await carregaPainel(); perfil ? home() : preencheCad(); }
 $('f-cad').addEventListener('submit', async e => { e.preventDefault();
   try { await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value });
     await carregaPainel(); msg('cad-err', ''); home(); } catch (err) { msg('cad-err', erroTxt(err)); } });
-function preencheCad() { if (perfil) { $('c-nome').value = perfil.nome || ''; $('c-apelido').value = perfil.apelido || ''; $('c-cel').value = perfil.celular || ''; $('c-email').value = perfil.email || ''; $('c-parc').value = perfil.parceiro || ''; $('c-cpf').value = ''; $('cad-tit').textContent = 'Atualize seu cadastro'; } $('c-ok').checked = false; show('v-cad'); }
+function preencheCad() { if (perfil) { $('c-nome').value = perfil.nome || ''; $('c-apelido').value = perfil.apelido || ''; $('c-cel').value = perfil.celular || ''; $('c-email').value = perfil.email || ''; $('c-parc').value = perfil.parceiro || ''; $('c-cpf').value = ''; $('cad-tit').textContent = 'Atualize seu cadastro'; } ['c-nome','c-cpf'].forEach(i => $(i).disabled = !!perfil); $('c-ok').checked = false; show('v-cad'); }
 $('b-editar').addEventListener('click', preencheCad);
 
 $('f-prop').addEventListener('submit', async e => { e.preventDefault();
@@ -229,43 +224,56 @@ $('f-prop').addEventListener('submit', async e => { e.preventDefault();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dataVenda)) return msg('prop-err', 'Informe a data da venda.');
   const bt = $('f-prop').querySelector('button'); bt.disabled = true;
   try {
-    const r = await rpc('iniciar_proposta', { p_numero: num, p_segmento: seg, p_valor: val, p_data: dataVenda });
+    const r = await rpc('iniciar_proposta', { p_numero: num, p_segmento: seg, p_valor: val, p_data: dataVenda, p_declaro: $('p-decl').checked });
     if (r.sem_giro) { await carregaPainel(); home(); msg('prop-err', r.mensagem); }
-    else { $('f-prop').reset(); atual = { sessao: r.sessao, num: num.replace(/\D/g, '').replace(/^0+/, ''), seg, val, dataVenda }; r.aprovado ? abreRoleta() : mostraQuiz(r.questoes); }
+    else { $('f-prop').reset(); atual = { sessao: r.sessao, num: num.replace(/\D/g, '').replace(/^0+/, ''), seg, val, dataVenda }; if (r.proposta) Object.assign(atual, { seg: r.proposta.segmento, val: r.proposta.valor, dataVenda: r.proposta.data }); r.aprovado ? abreRoleta() : mostraQuiz(r.questoes); }
   } catch (err) { msg('prop-err', erroTxt(err)); }
   bt.disabled = false;
 });
 
 function constancia() {
-  const gv = girosValidos(), agora = Date.now(), k = mesSemana(agora), ws = semanasDoMes(k), at = new Set(gv.map(g => semana(g.t))), seq = sequencia(gv, agora), b = painel.bonus;
+  const gv = girosValidos(), agora = hojeMs(), k = mesSemana(agora), ws = semanasDoMes(k), at = new Set(gv.map(g => semana(g.t))), seq = sequencia(gv, agora);
   $('cons').innerHTML = (seq ? `<span class="selo">${esc(selo(seq))} <small>${seq} semana${seq > 1 ? 's' : ''} seguida${seq > 1 ? 's' : ''}</small></span>` : '<span class="mut">Gire nesta semana para ganhar seu primeiro selo: Estreia.</span>')
     + `<p class="mut small" style="margin:12px 0 0">Selos: Estreia (1 semana) · Em Cena (2) · Protagonista (3) · Estrela do Filme (4 ou mais seguidas)</p>`
     + `<p style="margin:14px 0 0;font-weight:700">${esc(nomeMes(k))}: ${ws.filter(w => at.has(w)).length} de ${ws.length} semanas com giro</p>`
-    + `<div class="sems">${ws.map((w, i) => `<div class="sem${at.has(w) ? ' on' : ''}${w === semana(agora) ? ' atual' : ''}"><b>${at.has(w) ? '✓' : (w + 7*DIA <= agora ? '✗' : '·')}</b>Semana ${i+1}<br><span class="mut small">${ddmm(w)} a ${ddmm(w + 6*DIA)}</span></div>`).join('')}</div>`
-    + (b ? `<div class="bonus"><b>Você girou em todas as semanas de ${esc(nomeMes(b))}!</b><p class="mut" style="margin:6px 0 10px">Seu giro bônus vale até o fim do mês seguinte.</p><button id="b-bonus">Usar meu giro bônus</button></div>`
-         : `<p class="mut small">Girou em todas as semanas do mês? No fim do mês você ganha 1 giro bônus, que não conta no limite semanal.</p>`);
-  const bb = $('b-bonus'); if (bb) bb.addEventListener('click', async () => { try { const r = await rpc('iniciar_bonus'); atual = { sessao: r.sessao, bonus: r.bonus_mes, seg: 'Giro bônus', val: 0 }; mostraQuiz(r.questoes); } catch (err) { alertaHome(erroTxt(err)); } });
+    + `<div class="sems">${ws.map((w, i) => `<div class="sem${at.has(w) ? ' on' : ''}${w === semana(agora) ? ' atual' : ''}"><b>${at.has(w) ? '✓' : (w + 7*DIA <= agora ? '✗' : '·')}</b>Semana ${i+1}<br><span class="mut small">${ddmm(w)} a ${ddmm(w + 6*DIA)}</span></div>`).join('')}</div>`;
 }
-const alertaHome = t => msg('prop-err', t);
+let saldo = null;
+function pintaSaldo() {
+  if (!saldo) return; const ab = saldo.funcionando && campanha.aberta, n = saldo.total, bl = saldo.bloqueio ?? painel?.bloqueio ?? '';
+  $('gs').classList.toggle('fechada', !ab || !n); $('gs-n').textContent = ab ? nf(n) : '–';
+  $('gs-t').textContent = !campanha.aberta ? 'A roleta ainda não abriu' : !saldo.funcionando ? 'Roleta fechada agora' : n ? 'Giros premiados disponíveis' : 'O lote de hoje acabou';
+  $('gs-s').textContent = !campanha.aberta ? 'Aguarde o aviso da BB Consórcios.' : !saldo.funcionando ? 'Ela abre todos os dias às 8h e fecha às 22h.' : n ? (saldo.saiu_hoje ? `Hoje já ${saldo.saiu_hoje === 1 ? 'saiu 1 prêmio' : 'saíram ' + nf(saldo.saiu_hoje) + ' prêmios'}.` : 'Seja o primeiro a girar hoje!') : saldo.proximo_lote ? `Próximo lote: ${ddmm(isoLocal(saldo.proximo_lote))}, às 8h.` : 'Não há mais lotes neste filme.';
+  $('bloq').textContent = bl || ''; $('bloq').classList.toggle('hide', !bl);
+  $('ps-tot').textContent = n ? `${nf(n)} prêmios no lote. O saldo muda a cada giro.` : 'Nenhum prêmio disponível neste momento.';
+  $('ps-lista').innerHTML = saldo.premios.filter(p => PR[p.id]).map(p => `<li class="${p.qtd ? '' : 'zero'}" style="--c:${PR[p.id].cor}"><b>${esc(p.nome)}</b><span>${p.grande ? 'Carta de ' + esc(brl(PR[p.id].v)) : 'Pontos Livelo'}</span><em>${nf(p.qtd)}</em></li>`).join('');
+}
+setInterval(async () => { if (papel !== 'vendedor' || document.hidden || $('v-home').classList.contains('hide')) return; try { const s = await rpc('saldo_agora'); if (s) { saldo = s; pintaSaldo(); } } catch (e) {} }, 30000);
+function pintaReservas() { const l = painel.reservadas || []; $('resv').classList.toggle('hide', !l.length);
+  $('resv-l').innerHTML = l.map((p, i) => `<div class="row" style="margin-top:8px"><span>Proposta <b>${esc(p.numero)}</b> · ${esc(p.segmento)} · venda em ${ddmm(isoLocal(p.data))}</span><button type="button" class="ghost" data-r="${i}">Continuar</button></div>`).join(''); }
+$('resv-l').addEventListener('click', async e => { const b = e.target.closest('[data-r]'); if (!b) return; const p = painel.reservadas[+b.dataset.r]; b.disabled = true;
+  try { const r = await rpc('iniciar_proposta', { p_numero: p.numero, p_segmento: p.segmento, p_valor: p.valor, p_data: p.data, p_declaro: true });
+    atual = { sessao: r.sessao, num: p.numero, seg: p.segmento, val: p.valor, dataVenda: p.data }; r.aprovado ? abreRoleta() : mostraQuiz(r.questoes); }
+  catch (err) { msg('prop-err', erroTxt(err)); $('prop-err').scrollIntoView({ block: 'center' }); b.disabled = false; } });
 const SILH = '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="22" r="12" fill="#d4af3755"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z" fill="#d4af3755"/></svg>';
 async function renderCartaz() {
-  const e = estadoTemp(girosValidos()), f = painel.foto, recusada = f && f.status === FOTO_ST[2];
+  const e = estadoTemp(girosValidos()), f = painel.foto, ff = painel.filme_foto, recusada = f && f.status === FOTO_ST[2];
   let url = null; if (f && !recusada) { const { data } = await sb.storage.from('cartaz').createSignedUrl(f.caminho, 3600); url = data?.signedUrl; }
-  $('cartaz').innerHTML = `<div class="ct">Parceiros: <em>O Filme</em></div><div class="cs">${esc(temp.nome)} · Protagonistas</div>`
+  $('cartaz').innerHTML = `<div class="ct">Parceiros: <em>O Filme</em></div><div class="cs">${esc((f || painel.pode_foto) && ff ? ff.nome : temp.nome)} · Protagonistas</div>`
     + (url ? `<div class="slot foto"><img alt="Foto de ${esc(chamar())} para o cartaz" src="${esc(url)}"></div><div class="cn">${esc(chamar())}</div>`
            : `<div class="slot"><div>${SILH}<div class="reserva">Reservado ao<br>Protagonista<br>do Filme</div></div></div><div class="cn mut">Sua foto aqui</div>`);
   const pct = e.ws.length ? Math.round(e.feitas/e.ws.length*100) : 0;
-  let h = `<p style="margin:0;font-weight:800">${e.feitas} de ${e.ws.length} semanas da parte com venda</p><div class="barra"><i style="width:${pct}%"></i></div>
-    <p class="mut small">${esc(temp.nome)}: ${ddmm(isoLocal(temp.ini))} a ${ddmm(isoLocal(temp.fim))}. Contam as semanas de segunda a domingo cuja quinta-feira cai dentro da parte.</p>`;
+  let h = `<p style="margin:0;font-weight:800">${e.feitas} de ${e.ws.length} semanas do filme com venda</p><div class="barra"><i style="width:${pct}%"></i></div>
+    <p class="mut small">${esc(temp.nome)}: ${ddmm(isoLocal(temp.ini))} a ${ddmm(isoLocal(temp.fim))}. Contam as semanas que começam dentro do filme.</p>`;
   if (f && !recusada) h += `<p class="okmsg" style="font-weight:800">Foto enviada! Situação: ${esc(f.status)}.</p><p class="mut">Quando aprovada, sua foto entra no cartaz do filme publicado no Portal Parceiro.</p>`;
-  else if (painel.pode_foto) h += `<div class="up"><b>Parabéns, ${esc(chamar())}! Você vendeu em todas as semanas da parte.</b>${recusada ? '<p class="err">A foto anterior não foi aprovada. Envie outra.</p>' : ''}
+  else if (painel.pode_foto) h += `<div class="up"><b>Parabéns, ${esc(chamar())}! Você vendeu em todas as semanas do filme.</b>${recusada ? '<p class="err">A foto anterior não foi aprovada. Envie outra.</p>' : ''}
      <p class="mut small">Envie uma foto de rosto, bem iluminada, sem óculos escuros e sem outras pessoas. JPG, PNG ou WEBP.</p>
      <input id="f-foto" type="file" accept="image/jpeg,image/png,image/webp">
      <label class="row" style="font-weight:400"><input id="f-ok" type="checkbox" style="width:auto"> Autorizo o uso da minha imagem e do meu nome no cartaz do filme e no Portal Parceiro, para fins de reconhecimento da campanha.</label>
      <p id="foto-err" class="err hide"></p><button id="b-foto" type="button">Enviar minha foto</button></div>`;
-  else if (e.perdida) h += `<p>Nesta parte ficou sem venda a semana de ${ddmm(e.perdida)} a ${ddmm(e.perdida + 6*DIA)}, então o cartaz desta vez não sai. Na próxima parte, venda em todas as semanas e garanta seu lugar.</p>`;
-  else if (!e.comecou) h += `<p>A parte começa em ${ddmm(isoLocal(temp.ini))}. Venda em todas as semanas para garantir seu lugar no cartaz.</p>`;
-  else if (!e.acabou) h += `<p><b>Você está no caminho!</b> Continue vendendo em todas as semanas até ${ddmm(isoLocal(temp.fim))}. Faltam ${e.ws.length - e.feitas} semana${e.ws.length - e.feitas > 1 ? 's' : ''}. Ao fim da parte, o envio da foto é liberado aqui.</p>`;
+  else if (e.perdida) h += `<p>Neste filme ficou sem venda a semana de ${ddmm(e.perdida)} a ${ddmm(e.perdida + 6*DIA)}, então o cartaz desta vez não sai. No próximo filme, venda em todas as semanas e garanta seu lugar.</p>`;
+  else if (!e.comecou) h += `<p>O filme começa em ${ddmm(isoLocal(temp.ini))}. Venda em todas as semanas para garantir seu lugar no cartaz.</p>`;
+  else if (!e.acabou) h += `<p><b>Você está no caminho!</b> Continue vendendo em todas as semanas até ${ddmm(isoLocal(temp.fim))}. Faltam ${e.ws.length - e.feitas} semana${e.ws.length - e.feitas > 1 ? 's' : ''}. Ao fim do filme, o envio da foto é liberado aqui.</p>`;
   $('cartaz-info').innerHTML = h;
   const bf = $('b-foto'); if (bf) bf.addEventListener('click', enviaFoto);
 }
@@ -278,35 +286,36 @@ async function enviaFoto() {
     const bmp = await createImageBitmap(file), k = Math.min(1, 1200/Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
     cv.width = Math.round(bmp.width*k); cv.height = Math.round(bmp.height*k); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
     const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .88));
-    const { data: u } = await sb.auth.getUser(), caminho = `${u.user.id}/${Date.now()}.jpg`;
+    const { data: u } = await sb.auth.getUser(), caminho = `${u.user.id}/${hojeMs()}.jpg`;
     const { error } = await sb.storage.from('cartaz').upload(caminho, blob, { contentType: 'image/jpeg' }); if (error) throw error;
     await rpc('registrar_foto', { p_caminho: caminho, p_autorizo: true }); await carregaPainel(); renderCartaz();
   } catch (err) { $('b-foto').disabled = false; msg('foto-err', err.negocio ? err.message : 'Não foi possível enviar a foto agora. Tente de novo.'); }
 }
+const isoDe = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
 function home() {
   show('v-home'); $('ola').textContent = 'Olá, ' + chamar() + '! Vendeu mais uma?';
   const u = girosSemana();
   $('cota').innerHTML = Array.from({length:2}, (_, k) => `<i class="${k < u ? 'usado' : ''}"></i>`).join('') + `<span>${Math.max(0, 2 - u)} de 2 giros disponíveis nesta semana</span>`;
-  const hj = hojeISO(); $('p-data').max = hj; if (!$('p-data').value) $('p-data').value = hj;
-  const antes = !campanha.aberta || Date.now() < isoLocal(temp.ini), depois = campanha.aberta && Date.now() >= isoLocal(temp.fim) + DIA;
-  $('aviso-temp').textContent = antes ? `A ${temp.nome} estreia em ${ddmm(isoLocal(temp.ini))}. Até lá, deixe seu cadastro pronto: os giros começam na estreia.` : depois ? `A ${temp.nome} terminou em ${ddmm(isoLocal(temp.fim))}. Obrigado por participar!` : '';
+  const hj = diaServidor || hojeISO(); $('p-data').max = hj; if (!$('p-data').value) $('p-data').value = hj;
+  const antes = !campanha.aberta || hojeMs() < isoLocal(temp.ini), depois = campanha.aberta && hojeMs() >= isoLocal(temp.fim) + DIA;
+  $('aviso-temp').textContent = antes ? `${temp.nome} estreia em ${ddmm(isoLocal(temp.ini))}. Até lá, deixe seu cadastro pronto: os giros começam na estreia.` : depois ? `${temp.nome} terminou em ${ddmm(isoLocal(temp.fim))}. Obrigado por participar!` : '';
   $('aviso-temp').classList.toggle('hide', !(antes || depois));
-  constancia(); renderCartaz();
+  $('p-data').min = [temp.ini, isoDe(semana(hojeMs()))].sort()[1]; pintaSaldo(); pintaReservas(); constancia(); renderCartaz();
   const gs = painel.giros || [];
   $('meus').innerHTML = gs.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Proposta</th><th>Prêmio</th><th>Status</th></tr></thead><tbody>'
-    + gs.map(g => `<tr><td>${esc(dt(g.criado_em))}</td><td>${esc(g.bonus_mes ? 'Giro bônus ' + nomeMes(g.bonus_mes) : g.proposta)}</td><td>${esc(g.premio)}</td><td>${esc(g.status)}</td></tr>`).join('') + '</tbody></table></div>' : 'Nenhum giro ainda.';
+    + gs.map(g => `<tr><td>${esc(dt(g.criado_em))}</td><td>${esc(g.proposta)}</td><td>${esc(g.premio)}</td><td>${esc(g.status)}</td></tr>`).join('') + '</tbody></table></div>' : 'Nenhum giro ainda.';
 }
 
 // ---------- vitrine e status da campanha ----------
-async function carregaCampanha() { try { const r = await rpc('status_campanha'); campanha = r; if (r.temporada) temp = r.temporada; } catch (e) {} document.body.classList.toggle('so-vitrine', !campanha.aberta && !campanha.cadastro); atualizaCabecalho(); }
+async function carregaCampanha() { try { const r = await rpc('status_campanha'); campanha = r; diaServidor = r.hoje || diaServidor; if (r.temporada) temp = r.temporada; } catch (e) {} document.body.classList.toggle('so-vitrine', !campanha.aberta && !campanha.cadastro); atualizaCabecalho(); }
 function renderTeaser() {
   const t = $('teaser'), fechada = !campanha.aberta;
   t.classList.toggle('hide', !fechada || !['v-entrar','v-cad','v-home'].some(v => !$(v).classList.contains('hide')));
   if (!fechada) return;
-  const dias = Math.ceil((isoLocal(temp.ini) - isoLocal(hojeISO())) / DIA);
+  const dias = Math.ceil((isoLocal(temp.ini) - isoLocal(diaServidor || hojeISO())) / DIA);
   t.innerHTML = `<span class="em">EM BREVE</span><h2>${esc(temp.nome)}</h2><b class="dias">${dias > 1 ? 'Faltam ' + dias + ' dias' : dias === 1 ? 'Estreia amanhã!' : 'Estreia em breve!'}</b>
-    <p class="mut" style="margin:4px 0 0">Estreia em ${ddmm(isoLocal(temp.ini))}. A cada venda da semana, você responde 3 perguntas e gira a roleta.</p>
-    <ul class="pr"><li>Pontos Livelo</li><li>Brindes BB Consórcios</li><li>Ingressos de cinema</li><li>1 celular e 4 motos elétricas todo mês!</li></ul>
+    <p class="mut" style="margin:4px 0 0">Estreia em ${ddmm(isoLocal(temp.ini))}. Todo giro é premiado. A cada venda da semana, você responde 3 perguntas e gira a roleta.</p>
+    <ul class="pr">${PREMIOS.filter(p => p.v).map(p => `<li>${esc(p.nome)}</li>`).join('')}<li>Pontos Livelo</li></ul>
     <p class="small mut" style="margin:6px 0 0">${campanha.cadastro ? 'Já crie seu acesso e faça seu cadastro: na estreia, é só vender e girar.' : 'O acesso será liberado aqui. Fique de olho!'}</p>`;
 }
 
@@ -337,142 +346,155 @@ $('f-login').addEventListener('submit', async e => { e.preventDefault();
   } catch (err) { msg('login-err', erroTxt(err)); }
   $('b-login').disabled = false;
 });
-let A = { giros: [], vend: {}, ocor: [], fotos: [], questoes: [], pesos: {}, limites: LIM_PADRAO, saiu: {} };
+let A = { giros: [], vend: {}, ocor: [], fotos: [], questoes: [], filmes: [], chaves: 0, ctl: null, cal: [] };
+// lê a tabela inteira, de mil em mil linhas (o servidor entrega no máximo mil por vez)
+async function tudo(t, ord, desc) { const out = []; for (let i = 0; ; i += 1000) { const { data, error } = await sb.from(t).select('*').order(ord, { ascending: !desc }).range(i, i + 999); if (error) throw error; out.push(...data); if (data.length < 1000) return out; } }
 async function carregaAdm() {
-  const q = async (t, sel, ord) => { let x = sb.from(t).select(sel || '*'); if (ord) x = x.order(ord, { ascending: false }); const { data, error } = await x.limit(10000); if (error) throw error; return data; };
-  const [giros, vend, ocor, fotos, questoes, config] = await Promise.all([q('giros', '*', 'criado_em'), q('vendedores'), q('ocorrencias', '*', 'em'), q('fotos'), q('questoes'), q('config')]);
-  A = { giros, vend: Object.fromEntries(vend.map(v => [v.id, v])), ocor, fotos, questoes, pesos: (config.find(c => c.chave === 'pesos') || {}).valor || {}, precos: (config.find(c => c.chave === 'precos') || {}).valor || null, limites: { ...LIM_PADRAO, ...((config.find(c => c.chave === 'limites') || {}).valor || {}) }, saiu: {} };
-  giros.filter(g => mes(isoLocal(dt0(g.criado_em))) === mes(Date.now())).forEach(g => A.saiu[g.premio_id] = (A.saiu[g.premio_id] || 0) + 1);
-  const t = config.find(c => c.chave === 'temporada'); if (t) temp = t.valor; atualizaCabecalho();
+  const [giros, vend, ocor, fotos, questoes, filmes, chaves, ctl, cal] = await Promise.all([tudo('giros', 'criado_em', true), tudo('vendedores', 'chave_p'), tudo('ocorrencias', 'id', true), tudo('fotos', 'enviada_em', true), tudo('questoes', 'id'), tudo('filmes', 'n'), tudo('chaves_autorizadas', 'chave_p'), rpc('admin_controle'), rpc('admin_calendario')]);
+  A = { giros, vend: Object.fromEntries(vend.map(v => [v.id, v])), ocor, fotos, questoes, filmes, chaves: chaves.length, ctl, cal };
 }
-function renderCamp() { const on = !!campanha.aberta;
-  $('camp-status').textContent = on ? 'ABERTA' : 'FECHADA'; $('camp-status').className = 'status-camp ' + (on ? 'on' : 'off');
-  $('camp-txt').textContent = on ? 'Os vendedores estão registrando propostas e girando a roleta.' : `Os vendedores veem a vitrine "Em breve" e podem criar acesso e cadastro, mas ainda não giram. Abra no dia da estreia (${ddmm(isoLocal(temp.ini))}).`;
+function renderCamp() { const on = !!campanha.liberada, espera = on && !campanha.aberta;
+  $('camp-status').textContent = espera ? 'ABERTA, ESPERANDO A ESTREIA' : on ? 'ABERTA' : 'FECHADA'; $('camp-status').className = 'status-camp ' + (on ? 'on' : 'off');
+  $('camp-txt').textContent = espera ? `Tudo pronto: os giros começam sozinhos em ${ddmm(isoLocal(temp.ini))}, às 8h. O cadastro já está liberado.` : on ? 'Os vendedores estão registrando propostas e girando a roleta.' : `Os vendedores veem a vitrine "Em breve" e podem criar acesso e cadastro, mas ainda não giram. Abra no dia da estreia (${ddmm(isoLocal(temp.ini))}).`;
   $('b-camp').textContent = on ? 'Fechar campanha' : 'Abrir campanha'; delete $('b-camp').dataset.confirmar; $('camp-msg').textContent = ''; }
-function renderCad() { const on = !!campanha.cadastro, aberta = !!campanha.aberta;
+function renderCad() { const on = !!campanha.cadastro, aberta = !!campanha.liberada;
   $('cad-status').textContent = on ? 'LIBERADO' : 'BLOQUEADO'; $('cad-status').className = 'status-camp ' + (on ? 'on' : 'off');
   $('cad-txt').textContent = aberta ? 'Com a campanha aberta, o cadastro fica sempre liberado.' : on ? 'Os vendedores já podem criar acesso e fazer o cadastro, mas ainda não giram.' : 'O link mostra só a vitrine "Em breve": sem tela de login, sem cadastro e sem as regras. Ideal enquanto o regulamento está em aprovação.';
   $('b-cad').textContent = on ? 'Bloquear cadastro' : 'Liberar cadastro'; $('b-cad').disabled = aberta; delete $('b-cad').dataset.confirmar; $('cad-msg').textContent = ''; }
 $('b-cad').addEventListener('click', async () => { const b = $('b-cad'), liberar = !campanha.cadastro;
   if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = liberar ? 'Confirmar: LIBERAR cadastro' : 'Confirmar: BLOQUEAR cadastro'; return; }
   b.disabled = true; try { await rpc('admin_cadastro', { p_liberado: liberar }); await carregaCampanha(); renderCad(); } catch (e) { $('cad-msg').textContent = erroTxt(e); } b.disabled = false; renderCad(); });
-$('b-camp').addEventListener('click', async () => { const b = $('b-camp'), abrir = !campanha.aberta;
+$('b-camp').addEventListener('click', async () => { const b = $('b-camp'), abrir = !campanha.liberada;
   if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = abrir ? 'Confirmar: ABRIR agora' : 'Confirmar: FECHAR agora'; $('camp-msg').textContent = abrir ? 'Os giros serão liberados para todos os vendedores.' : 'Os giros param na hora para todos os vendedores.'; return; }
   b.disabled = true; try { await rpc('admin_campanha', { p_aberta: abrir }); await carregaCampanha(); renderCamp(); renderCad(); await carregaAdm(); renderAdm(); } catch (e) { $('camp-msg').textContent = erroTxt(e); } b.disabled = false; });
-async function entraAdmin() { limpaLogins(); await carregaCampanha(); renderCamp(); renderCad(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados.'; } renderAdm(); }
+async function entraAdmin() { limpaLogins(); await carregaCampanha(); renderCamp(); renderCad(); $('adm-quem').textContent = 'Conectado como ' + adm; show('v-admin'); try { await carregaAdm(); } catch (e) { $('adm-quem').textContent = 'Não foi possível carregar os dados. Atualize a página.'; return; } const s = $('t-f'); s.innerHTML = A.filmes.map(f => `<option value="${f.n}">${esc(f.nome)}</option>`).join(''); s.value = temp.n; renderAdm(); }
 STATUS.forEach(s => $('flt').insertAdjacentHTML('beforeend', `<option>${esc(s)}</option>`));
 function renderAdm() {
-  const V = id => A.vend[id] || {}, f = $('flt').value, rows = A.giros.filter(g => !f || g.status === f), cont = s => A.giros.filter(g => g.status === s).length;
-  $('kpis').innerHTML = [['Giros', A.giros.length], ['Vendedores', Object.keys(A.vend).length], ['A validar', cont(STATUS[0])], ['A entregar', cont(STATUS[1])], ['Entregues', cont(STATUS[2])], ['Recusadas', cont(STATUS[3])], ['Celulares', A.giros.filter(g => g.premio_id === 'cel').length], ['Motos', A.giros.filter(g => ['mt1','mt2'].includes(g.premio_id)).length]]
+  const V = id => A.vend[id] || {}, f = $('flt').value, b = $('busca').value.trim().toLowerCase(), todos = A.giros.filter(g => { if (f && g.status !== f) return false; if (!b) return true; const v = V(g.vendedor); return [v.nome, v.apelido, v.chave_p, v.cpf, v.parceiro, g.proposta].some(x => String(x || '').toLowerCase().includes(b)); }), rows = todos.slice(0, 200), cont = s => A.giros.filter(g => g.status === s).length;
+  $('kpis').innerHTML = [['Giros', A.giros.length], ['Vendedores', Object.keys(A.vend).length], ['A validar', cont(STATUS[0])], ['A entregar', cont(STATUS[1])], ['Entregues', cont(STATUS[2])], ['Recusadas', cont(STATUS[3])], ['Irregulares', cont(STATUS[4])]]
     .map(([t, v]) => `<div class="kpi"><b>${v}</b><span class="mut">${t}</span></div>`).join('');
+  $('tb-n').textContent = todos.length > 200 ? `Mostrando os 200 mais recentes de ${nf(todos.length)}. Use a busca ou baixe o relatório para ver todos.` : '';
   $('tb').innerHTML = rows.length ? rows.map(g => { const v = V(g.vendedor); return `<tr><td>${esc(dt(g.criado_em))}</td><td>${esc(v.nome)}${v.apelido ? ` <span class="mut">(${esc(v.apelido)})</span>` : ''}<br><span class="mut small">${esc(v.celular)} · ${esc(v.email)}</span></td><td>${esc(v.chave_p)}</td><td>${esc(v.cpf)}</td><td>${esc(v.parceiro)}</td>
-    <td>${g.bonus_mes ? `<b>Giro bônus</b><br><span class="mut small">${esc(nomeMes(g.bonus_mes))}</span>` : esc(g.proposta)}</td><td>${g.data_venda ? esc(ddmm(isoLocal(g.data_venda))) : ''}</td><td>${esc(g.segmento)}</td><td>${g.credito ? esc(brl(g.credito)) : ''}</td>
-    <td>${esc(g.quiz)}<br><span class="mut small">${esc(g.quiz_tentativas)} tentativa(s)</span></td><td><b>${esc(g.premio)}</b>${g.extras ? `<br><span class="mut small">${esc(g.extras)} giro(s) extra(s)</span>` : ''}</td>
+    <td>${esc(g.proposta)}</td><td>${g.data_venda ? esc(ddmm(isoLocal(g.data_venda))) : ''}</td><td>${esc(g.segmento)}</td><td>${g.credito ? esc(brl(g.credito)) : ''}</td>
+    <td>${esc(g.quiz)}<br><span class="mut small">${esc(g.quiz_tentativas)} tentativa(s)</span></td><td><b>${esc(g.premio)}</b></td>
     <td><select data-g="${esc(g.id)}" aria-label="Status do giro">${STATUS.map(s => `<option${g.status === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>${g.status_por ? `<br><span class="mut small">${esc(g.status_por)} · ${esc(dt(g.status_em))}</span>` : ''}</td></tr>`; }).join('')
     : '<tr><td colspan="12" class="mut">Nenhum giro registrado ainda.</td></tr>';
-  $('tb2').innerHTML = A.ocor.length ? A.ocor.map(o => `<tr><td>${esc(dt(o.em))}</td><td>${esc(o.tipo)}</td><td>${esc(o.quem)}</td><td>${esc(o.proposta || '')}</td><td>${esc(o.detalhe)}</td></tr>`).join('') : '<tr><td colspan="5" class="mut">Nenhuma ocorrência.</td></tr>';
-  $('cel-mes').innerHTML = [...GP, 'cine'].map(k => { const n = A.saiu[k] || 0, l = +A.limites[k] || 0; return `<span class="${n >= l ? 'err' : 'okmsg'}">${esc(GPN[k] || 'Ingresso de cinema')} em ${esc(mes(Date.now()))}: ${n} de ${l}</span>`; }).join('<br>');
+  $('tb2').innerHTML = A.ocor.length ? A.ocor.slice(0, 200).map(o => `<tr><td>${esc(dt(o.em))}</td><td>${esc(o.tipo)}</td><td>${esc(o.quem)}</td><td>${esc(o.proposta || '')}</td><td>${esc(o.detalhe)}</td></tr>`).join('') : '<tr><td colspan="5" class="mut">Nenhuma ocorrência.</td></tr>';
   // constância do mês
-  const k = mesSemana(Date.now()), ws = semanasDoMes(k), porV = {};
-  A.giros.filter(g => !g.bonus_mes && g.status !== 'Recusada').forEach(g => (porV[g.vendedor] = porV[g.vendedor] || []).push({ t: isoLocal(dt0(g.criado_em)) }));
-  $('cons-adm-sub').textContent = `${nomeMes(k)}: ${ws.length} semanas (a semana conta no mês em que cai a quinta-feira). Quem girar em todas ganha 1 giro bônus no fim do mês.`;
-  $('tb3').innerHTML = Object.keys(A.vend).length ? Object.values(A.vend).map(v => { const gv = porV[v.id] || [], at = new Set(gv.map(x => semana(x.t))), n = ws.filter(w => at.has(w)).length, sq = sequencia(gv, Date.now()), usados = A.giros.filter(g => g.vendedor === v.id && g.bonus_mes).map(g => nomeMes(g.bonus_mes));
-    return `<tr><td>${esc(v.nome)}${v.apelido ? ` <span class="mut">(${esc(v.apelido)})</span>` : ''}</td><td>${esc(v.chave_p)}</td><td>${n} de ${ws.length}</td><td>${esc(selo(sq) || '—')}</td><td>${usados.length ? `<span class="mut small">Usado: ${esc(usados.join(', '))}</span>` : '—'}</td><td><button type="button" class="ghost" data-senha="${esc(v.id)}" data-nome="${esc(v.chave_p + ' ' + (v.nome || ''))}">Senha provisória</button><div class="okmsg small" data-senha-out="${esc(v.id)}"></div></td></tr>`; }).join('') : '<tr><td colspan="6" class="mut">Nenhum vendedor cadastrado ainda.</td></tr>';
+  const k = mesSemana(hojeMs()), ws = semanasDoMes(k), porV = {};
+  A.giros.filter(g => !devolve(g.status)).forEach(g => (porV[g.vendedor] = porV[g.vendedor] || []).push({ t: isoLocal(dt0(g.criado_em)) }));
+  $('cons-adm-sub').textContent = `${nomeMes(k)}: ${ws.length} semanas (a semana conta no mês em que começa).`;
+  $('tb3').innerHTML = Object.keys(A.vend).length ? Object.values(A.vend).map(v => { const gv = porV[v.id] || [], at = new Set(gv.map(x => semana(x.t))), n = ws.filter(w => at.has(w)).length, sq = sequencia(gv, hojeMs());
+    return `<tr><td>${esc(v.nome)}${v.apelido ? ` <span class="mut">(${esc(v.apelido)})</span>` : ''}</td><td>${esc(v.chave_p)}</td><td>${n} de ${ws.length}</td><td>${esc(selo(sq) || '—')}</td><td><button type="button" class="ghost" data-senha="${esc(v.id)}" data-nome="${esc(v.chave_p + ' ' + (v.nome || ''))}">Senha provisória</button><div class="okmsg small" data-senha-out="${esc(v.id)}"></div></td></tr>`; }).join('') : '<tr><td colspan="5" class="mut">Nenhum vendedor cadastrado ainda.</td></tr>';
   // cartaz
-  $('t-nome').value = temp.nome; $('t-ini').value = temp.ini; $('t-fim').value = temp.fim;
-  $('temp-info').textContent = `${semanasTemp().length} semanas na parte (${ddmm(isoLocal(temp.ini))} a ${ddmm(isoLocal(temp.fim))}).`;
-  const fotoDe = id => A.fotos.find(x => x.vendedor === id && x.temporada === temp.nome);
+  const fs = A.filmes.find(f => f.n === +$('t-f').value) || temp, cT = temp; temp = fs;
+  const fotoDe = id => A.fotos.find(x => x.vendedor === id && x.temporada === fs.nome);
   $('tb4').innerHTML = Object.keys(A.vend).length ? Object.values(A.vend).map(v => { const gv = porV[v.id] || [], e = estadoTemp(gv), ft = fotoDe(v.id);
     return `<tr><td>${esc(v.nome)}</td><td>${esc(v.chave_p)}</td><td>${e.feitas} de ${e.ws.length}${e.acabou && e.feitas === e.ws.length && e.ws.length ? ' <span class="okmsg">· habilitado</span>' : ''}</td>
     <td>${ft ? `<button type="button" class="ghost" data-ver="${esc(ft.caminho)}">Ver foto</button>` : '<span class="mut small">Reservado</span>'}</td>
     <td>${ft ? `<select data-f="${esc(v.id)}" aria-label="Situação da foto">${FOTO_ST.map(o => `<option${o === ft.status ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>` : '—'}</td></tr>`; }).join('') : '<tr><td colspan="5" class="mut">Nenhum vendedor cadastrado ainda.</td></tr>';
-  // questões e pesos
+  temp = cT;
   $('qv').innerHTML = A.questoes.sort((a, b) => a.id.localeCompare(b.id)).map(q => `<label class="qv" style="font-weight:400"><input type="checkbox" data-q="${esc(q.id)}"${q.validada ? ' checked' : ''}><span><b>${esc(q.id.toUpperCase())} · ${esc(q.tema)}</b> — ${esc(q.pergunta)}<br><span class="okmsg small">Resposta: ${esc(q.opcoes[q.correta])}</span><br><span class="mut small">${esc(q.explicacao)}</span></span></label>`).join('');
   $('qv-cont').textContent = `${A.questoes.filter(q => q.validada).length} de ${A.questoes.length} questões validadas.`;
-  $('pesos').innerHTML = PREMIOS.map(p => `<div><label for="w-${p.id}">${esc(p.label)}</label><input id="w-${p.id}" type="number" min="0" step="0.1" value="${esc(A.pesos[p.id] ?? 0)}"></div>`).join('');
-  if (!['w-cinemes','lim-cel','lim-mt1','lim-mt2','sq-cel','sq-mt1','sq-mt2'].includes(document.activeElement?.id)) { $('w-cinemes').value = A.limites.cine; GP.forEach(k => $('lim-' + k).value = A.limites[k]); }
-  const pr = { ...PRECO_PADRAO, volume: 1000, ...(A.precos || {}) };
-  if (document.activeElement?.closest?.('.simg') == null) { $('sim-ponto').value = pr.ponto; $('sim-brinde').value = pr.brinde; $('sim-cine').value = pr.cine; $('sim-cel').value = pr.cel; $('sim-mt1').value = pr.mt1; $('sim-mt2').value = pr.mt2; $('sim-vol').value = pr.volume ?? 1000; }
-  simula();
+  $('ch-sit').innerHTML = A.chaves ? `<b class="okmsg">${nf(A.chaves)} chaves habilitadas.</b> Só elas conseguem se cadastrar.` : '<b class="err">Lista vazia: qualquer pessoa com uma chave P consegue se cadastrar.</b>';
+  renderCtl(); renderCal();
 }
-const dt0 = t => { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); };
-$('flt').addEventListener('change', renderAdm);
+// dia do giro no horário de Brasília
+const dt0 = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+$('flt').addEventListener('change', renderAdm); $('busca').addEventListener('input', renderAdm); $('t-f').addEventListener('change', renderAdm);
 $('tb3').addEventListener('click', async e => { const b = e.target.closest('button[data-senha]'); if (!b) return;
   const out = document.querySelector(`[data-senha-out="${CSS.escape(b.dataset.senha)}"]`);
   if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = 'Confirmar troca'; out.textContent = 'A senha atual do vendedor deixa de valer.'; return; }
   b.disabled = true;
   try { const r = await rpc('admin_senha_provisoria', { p_vendedor: b.dataset.senha }); out.textContent = `Nova senha de ${b.dataset.nome}: ${r.senha}. Passe ao vendedor por telefone ou WhatsApp.`; b.textContent = 'Senha gerada'; }
   catch (err) { out.textContent = erroTxt(err); b.disabled = false; } });
-$('tb').addEventListener('change', async e => { const s = e.target.closest('select[data-g]'); if (!s) return; try { await rpc('admin_status', { p_giro: s.dataset.g, p_status: s.value }); await carregaAdm(); renderAdm(); } catch (err) { $('csv-msg').textContent = erroTxt(err); } });
-$('tb4').addEventListener('change', async e => { const s = e.target.closest('select[data-f]'); if (!s) return; try { await rpc('admin_foto', { p_vendedor: s.dataset.f, p_status: s.value }); await carregaAdm(); renderAdm(); } catch (err) {} });
+$('tb').addEventListener('change', async e => { const s = e.target.closest('select[data-g]'); if (!s) return; try { await rpc('admin_status', { p_giro: s.dataset.g, p_status: s.value }); await carregaAdm(); renderAdm(); } catch (err) { $('csv-msg').textContent = erroTxt(err); renderAdm(); } });
+$('tb4').addEventListener('change', async e => { const s = e.target.closest('select[data-f]'); if (!s) return; try { await rpc('admin_foto', { p_vendedor: s.dataset.f, p_filme: (A.filmes.find(f => f.n === +$('t-f').value) || temp).nome, p_status: s.value }); await carregaAdm(); renderAdm(); } catch (err) {} });
 $('tb4').addEventListener('click', async e => { const b = e.target.closest('button[data-ver]'); if (!b) return; const { data } = await sb.storage.from('cartaz').createSignedUrl(b.dataset.ver, 600); if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener'); });
-$('b-pesos').addEventListener('click', async () => { const w = Object.fromEntries(PREMIOS.map(p => [p.id, Math.max(0, +$('w-' + p.id).value || 0)]));
-  try { const l = { cine: Math.max(0, Math.round(+$('w-cinemes').value || 0)) }; GP.forEach(k => l[k] = Math.max(0, Math.round(+$('lim-' + k).value || 0))); await rpc('admin_config', { p_chave: 'pesos', p_valor: w }); await rpc('admin_config', { p_chave: 'limites', p_valor: l }); $('pesos-msg').textContent = 'Chances salvas.'; $('sorte-msg').textContent = 'Salvo: já vale na roleta.'; await carregaAdm(); renderAdm(); } catch (e) { $('pesos-msg').textContent = erroTxt(e); } });
 $('b-qv').addEventListener('click', async () => { const v = [...document.querySelectorAll('#qv input:checked')].map(x => x.dataset.q);
   try { await rpc('admin_questoes', { p_ids: v }); $('qv-msg').textContent = 'Validação salva.'; await carregaAdm(); renderAdm(); } catch (e) { $('qv-msg').textContent = erroTxt(e); } });
-$('b-temp').addEventListener('click', async () => { const t = { nome: $('t-nome').value.trim() || temp.nome, ini: $('t-ini').value, fim: $('t-fim').value };
-  if (!t.ini || !t.fim || t.fim < t.ini) return $('temp-msg').textContent = 'Confira as datas.';
-  try { await rpc('admin_config', { p_chave: 'temporada', p_valor: t }); temp = t; $('temp-msg').textContent = 'Parte salva.'; renderAdm(); } catch (e) { $('temp-msg').textContent = erroTxt(e); } });
-function copia(rows, cab, el) { const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; const csv = [cab.join(';'), ...rows.map(r => r.map(q).join(';'))].join('\n');
-  navigator.clipboard.writeText(csv).then(() => $(el).textContent = 'Copiado. Cole numa planilha.', () => $(el).textContent = 'O navegador bloqueou a cópia.'); }
-$('b-csv').addEventListener('click', () => copia(A.giros.map(g => { const v = A.vend[g.vendedor] || {}; return [dt(g.criado_em), v.nome, v.apelido, v.chave_p, v.cpf, v.celular, v.email, v.parceiro, g.bonus_mes ? 'GIRO BONUS ' + g.bonus_mes : g.proposta, g.data_venda, g.segmento, g.credito, g.quiz, g.quiz_tentativas, g.quiz_detalhe, g.premio, g.extras, g.status, g.status_por, g.status_em ? dt(g.status_em) : '']; }),
-  ['data_giro','vendedor','apelido','chave_p','cpf','celular','email','parceiro','proposta','data_venda','segmento','credito','quiz_acertos','quiz_tentativas','quiz_questoes','premio','giros_extras','status','alterado_por','alterado_em'], 'csv-msg'));
-$('b-csv2').addEventListener('click', () => copia(A.ocor.map(o => [dt(o.em), o.tipo, o.quem, o.proposta || '', o.detalhe]), ['data','tipo','quem','proposta','detalhe'], 'csv2-msg'));
-$('b-backup').addEventListener('click', async () => {
-  try { await carregaAdm(); const { data: props } = await sb.from('propostas').select('*').limit(100000);
-    const blob = new Blob([JSON.stringify({ gerado_em: new Date().toISOString(), por: adm, ...A, propostas: props }, null, 1)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-roleta-${dt0(Date.now())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+// baixa CSV pronto para o Excel; célula que começa com sinal de fórmula vira texto
+function baixa(nome, tipo, partes) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(partes, { type: tipo })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function copia(rows, cab, el, nome) { const q = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  baixa(`${nome}-${diaServidor || hojeISO()}.csv`, 'text/csv;charset=utf-8', ['\ufeff', [cab.map(q).join(';'), ...rows.map(r => r.map(q).join(';'))].join('\r\n')]); $(el).textContent = 'Arquivo baixado.'; rpc('admin_registro', { p_tipo: 'Relatório baixado', p_detalhe: `${nome} · ${rows.length} linhas` }).catch(() => {}); }
+$('b-csv').addEventListener('click', () => copia(A.giros.map(g => { const v = A.vend[g.vendedor] || {}; return [dt(g.criado_em), v.nome, v.apelido, v.chave_p, v.cpf, v.celular, v.email, v.parceiro, g.proposta, g.data_venda, g.segmento, g.credito, g.quiz, g.quiz_tentativas, g.quiz_detalhe, g.premio, g.filme, g.urna?.sorteado, g.urna?.bilhetes, g.status, g.status_por, g.status_em ? dt(g.status_em) : '']; }),
+  ['data_giro','vendedor','apelido','chave_p','cpf','celular','email','parceiro','proposta','data_venda','segmento','credito','quiz_acertos','quiz_tentativas','quiz_questoes','premio','filme','bilhete_sorteado','bilhetes_na_urna','status','alterado_por','alterado_em'], 'csv-msg', 'giros'));
+$('b-csv2').addEventListener('click', () => copia(A.ocor.map(o => [dt(o.em), o.tipo, o.quem, o.proposta || '', o.detalhe]), ['data','tipo','quem','proposta','detalhe'], 'csv2-msg', 'ocorrencias'));
+$('b-backup').addEventListener('click', async () => { $('csv-msg').textContent = 'Preparando…';
+  try { const T = { admins: 'login', config: 'chave', questoes: 'id', chaves_autorizadas: 'chave_p', vendedores: 'chave_p', filmes: 'n', premios: 'ordem', lotes: 'dia', propostas: 'numero', quiz_sessoes: 'criado_em', giros: 'criado_em', newcon: 'proposta', fotos: 'enviada_em', ocorrencias: 'id' }, dados = {};
+    for (const [t, o] of Object.entries(T)) dados[t] = await tudo(t, o);
+    baixa(`backup-roleta-${dt0(Date.now())}.json`, 'application/json', [JSON.stringify({ gerado_em: new Date().toISOString(), por: adm, ...dados }, null, 1)]);
     await rpc('admin_registro', { p_tipo: 'Backup baixado', p_detalhe: 'Backup completo em JSON' }); $('csv-msg').textContent = 'Backup baixado.';
   } catch (e) { $('csv-msg').textContent = 'Não foi possível gerar o backup.'; } });
 
-// ---------- simulador de custo ----------
-// ---------- sorte dos grandes prêmios (espelha os campos do card "Chances da roleta") ----------
-function sorteUI() {
-  if (!$('sq-cel')) $('sorte').innerHTML = GP.map(k => `<div class="gp" style="--c:${GPC[k]}"><h4>${GPN[k]}</h4><div class="dois"><div><label for="sq-${k}">Quantos por mês</label><input id="sq-${k}" type="number" min="0" step="1"></div><div><label for="sw-${k}">Sorte (peso)</label><input id="sw-${k}" type="number" min="0" step="0.1"></div></div><p id="so-${k}"></p></div>`).join('');
-  GP.forEach(k => { for (const [a, b] of [['sq-', 'lim-'], ['sw-', 'w-']]) { const i = $(a + k), o = $(b + k); if (document.activeElement !== i) i.value = o.value; } }); }
-$('sorte').addEventListener('input', e => { const m = /^(sq|sw)-(.+)$/.exec(e.target.id); if (!m) return; $((m[1] === 'sq' ? 'lim-' : 'w-') + m[2]).value = e.target.value; $('sorte-msg').textContent = 'Simulação: ainda não vale na roleta.'; simula(); });
-$('b-sorte').addEventListener('click', () => { $('b-pesos').click(); $('sorte-msg').textContent = 'Enviado. Confira o aviso no card "Chances da roleta".'; });
-function saida(p, N, q) { // binomial com teto q: quantos devem sair no mês e a chance de saírem todos
-  if (!q || !p || !N) return { m: 0, t: 0 };
-  let pj = Math.pow(1 - p, N), ac = 0, m = 0; for (let j = 0; j < q; j++) { ac += pj; m += j*pj; pj *= (N - j)/(j + 1)*p/(1 - p); }
-  return { m: m + q*Math.max(0, 1 - ac), t: Math.max(0, 1 - ac) }; }
-function sorteCalc(w, pr, N) { const d = distFinal(w), n1 = x => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); let c = 0;
-  GP.forEach(k => { const q = Math.max(0, +$('lim-' + k).value || 0), p = d[k] || 0, s = saida(p, N, q); c += s.m*pr[k];
-    $('so-' + k).innerHTML = !q || !p ? 'Não sai na roleta.' : `Sai em cerca de <b>1 a cada ${Math.round(1/p).toLocaleString('pt-BR')} propostas</b> (${(p*100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%).<br>Com ${N.toLocaleString('pt-BR')} propostas no mês, devem sair <b>${n1(s.m)} de ${q}</b>; a chance de ${q > 1 ? 'saírem todos' : 'sair'} é de <b>${n1(s.t*100)}%</b>.`; });
-  return c; }
-const PRECO_PADRAO = { ponto: 0.033, brinde: 80, cine: 35, cel: 15000, mt1: 8500, mt2: 17000 };
-function custoUnit(id, pr) { return { l500: 500*pr.ponto, l1000: 1000*pr.ponto, l3000: 3000*pr.ponto, brinde: pr.brinde, cine: pr.cine, cel: pr.cel, mt1: pr.mt1, mt2: pr.mt2 }[id] || 0; }
-function distFinal(w) { // chance final de cada prêmio por proposta, com até 2 "Gire de novo"
-  const W = Object.values(w).reduce((s, x) => s + (+x || 0), 0), ag = +w.again || 0; if (!W) return {};
-  const a = ag/W, W2 = W - ag, out = {};
-  for (const [k, v] of Object.entries(w)) if (k !== 'again') out[k] = (v/W)*(1 + a) + (W2 ? a*a*(v/W2) : 0);
-  return out; }
-function mesesTemporada() { const a = new Date(isoLocal(temp.ini)), b = new Date(isoLocal(temp.fim)); return Math.max(1, (b.getFullYear() - a.getFullYear())*12 + b.getMonth() - a.getMonth() + 1); }
-const R$ = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-function simula() {
-  const pr = { ponto: +$('sim-ponto').value || 0, brinde: +$('sim-brinde').value || 0, cine: +$('sim-cine').value || 0, cel: +$('sim-cel').value || 0, mt1: +$('sim-mt1').value || 0, mt2: +$('sim-mt2').value || 0 }, N = +$('sim-vol').value || 0;
-  const lim = Math.max(0, +$('w-cinemes').value || 0);
-  const w = {}; PESOS_SIM().forEach(([k, v]) => w[k] = Math.max(0, +v || 0));
-  const semW = { ...w }; GP.forEach(k => delete semW[k]); const qGP = k => Math.max(0, +$('lim-' + k).value || 0), semCel = distFinal(semW);
-  const cineN = Math.min(lim, N*(semCel.cine || 0)), cineC = cineN*pr.cine;
-  const custoSem = Object.entries(semCel).reduce((s, [k, p]) => s + (k === 'cine' ? 0 : p*custoUnit(k, pr)), 0) + (N ? cineC/N : 0);
-  const gpC = GP.reduce((t, k) => t + qGP(k)*pr[k], 0), esp = (sorteUI(), sorteCalc(w, pr, N)), M = mesesTemporada(), mensal = N*custoSem + gpC, total = M*mensal;
-  $('sim-res').innerHTML = [['Custo médio por proposta', R$(custoSem), 'sem celular e motos'], ['Celular e motos por mês', R$(gpC), GP.filter(k => qGP(k) && !pr[k]).length ? 'há prêmio sem preço lançado' : `se todos saírem · esperado com essa sorte: ${R$(esp)}`],
-    ['Custo máximo esperado por mês', R$(mensal), `${N.toLocaleString('pt-BR')} propostas + celular e motos`], ['Custo máximo esperado na parte', R$(total), `${M} ${M > 1 ? 'meses' : 'mês'} · ${esc(temp.nome)}`]]
-    .map(([t, v, s]) => `<div><span class="mut small">${t}</span><b>${v}</b><span class="mut small">${s}</span></div>`).join('');
-  const nomes = { l500: '500 pontos Livelo', brinde: 'Brinde BB Consórcios', l1000: '1.000 pontos Livelo', l3000: '3.000 pontos Livelo', cine: 'Ingresso de cinema', cel: '1 celular', mt1: GPN.mt1, mt2: GPN.mt2 };
-  $('sim-tb').innerHTML = ['l500', 'brinde', 'l1000', 'l3000', 'cine', ...GP].map(k => GP.includes(k)
-    ? `<tr><td>${nomes[k]}</td><td>${pr[k] ? R$(pr[k]) : 'a definir'}</td><td>até ${qGP(k)} por mês</td><td>—</td><td>—</td></tr>`
-    : `<tr><td>${nomes[k]}</td><td>${R$(custoUnit(k, pr))}</td><td>${((semCel[k] || 0)*100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%${k === 'cine' ? ` (até ${lim} por mês; ≈ ${Math.round(cineN)} no mês)` : ''}</td><td>${Math.round((semCel[k] || 0)*1000)}</td><td>${k === 'cine' ? R$(N ? cineC/N : 0) : R$((semCel[k] || 0)*custoUnit(k, pr))}</td></tr>`).join('');
-  const real = GIROS_SIM().filter(g => g.status !== 'Recusada'), gasto = real.reduce((s, g) => s + custoUnit(g.premio_id, pr), 0);
-  $('sim-real').textContent = `Realizado até agora: ${real.length} prêmio${real.length !== 1 ? 's' : ''} conquistado${real.length !== 1 ? 's' : ''} (sem recusados), custo de ${R$(gasto)}.`;
-}
-['sim-ponto', 'sim-brinde', 'sim-cine', 'sim-cel', 'sim-mt1', 'sim-mt2', 'sim-vol', 'lim-cel', 'lim-mt1', 'lim-mt2'].forEach(id => $(id).addEventListener('input', simula));
-const PESOS_SIM = () => PREMIOS.map(p => [p.id, $('w-' + p.id) ? $('w-' + p.id).value : A.pesos[p.id]]);
-const GIROS_SIM = () => A.giros;
-$('pesos').addEventListener('input', simula);
-$('b-precos').addEventListener('click', async () => { const v = { ponto: +$('sim-ponto').value || 0, brinde: +$('sim-brinde').value || 0, cine: +$('sim-cine').value || 0, cel: +$('sim-cel').value || 0, mt1: +$('sim-mt1').value || 0, mt2: +$('sim-mt2').value || 0, volume: +$('sim-vol').value || 0 };
-  try { await rpc('admin_config', { p_chave: 'precos', p_valor: v }); A.precos = v; $('sim-msg').textContent = 'Preços salvos.'; } catch (e) { $('sim-msg').textContent = erroTxt(e); } });
+// ---------- controle da roleta e mensagem para o canal ----------
+const num = nf;
+function controle() { const c = A.ctl, ls = c.premios.map(x => ({ p: { ...x, pts: !x.grande }, hoje: x.hoje, sem: x.sem, rSem: x.rsem, filme: x.filme, rFilme: x.rfilme, val: x.val, ent: x.ent, ok: x.ok }));
+  return { f: c.filme, t: c.agora, ab: c.funcionando, ls, tot: k => ls.reduce((s, l) => s + l[k], 0), agora: Object.fromEntries(c.premios.map(x => [x.id, x.agora])), ini: isoLocal(c.semana_ini), fim: isoLocal(c.semana_fim) }; }
+function renderCtl() { if (!A.ctl) return; const c = controle(), nAg = Object.values(c.agora).reduce((a, b) => a + b, 0);
+  $('ctl-sub').textContent = `${c.f.nome} · semana de ${ddmm(c.ini)} a ${ddmm(c.fim)}`;
+  $('ctl-kpis').innerHTML = [['Saíram hoje', c.tot('hoje')], [c.ab ? 'Disponíveis agora' : 'Lote atual (roleta fechada)', nAg], ['Saíram na semana', c.tot('sem')], ['Restam na semana', c.tot('rSem')], ['Saíram no filme', c.tot('filme')], ['Restam no filme', c.tot('rFilme')]].map(([t, v]) => `<div class="kpi"><b>${nf(v)}</b><span class="mut">${t}</span></div>`).join('');
+  const cs = ['hoje','sem','rSem','filme','rFilme','val','ent','ok'];
+  $('ctl-tb').innerHTML = c.ls.map(l => `<tr><td><b>${esc(l.p.nome)}</b></td>${cs.map(x => `<td>${nf(l[x])}</td>`).join('')}</tr>`).join('') + `<tr><td><b>Total</b></td>${cs.map(x => `<td><b>${nf(c.tot(x))}</b></td>`).join('')}</tr>`;
+  if (!msgEditada) montaMsg(c); }
+let msgEditada=false;
+function montaMsg(c){
+ const pl=(n,s,p)=>nf(n)+' '+(n===1?s:p),quando=new Date(c.t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(', ',' às ').replace(/:(\d\d)$/,'h$1');
+ const lista=q=>c.ls.map(l=>[l.p,q(l)]).filter(([p,n])=>n>0&&!p.pts).map(([p,n])=>`• ${p.nome}: ${nf(n)}`),pts=q=>c.ls.filter(l=>l.p.pts).reduce((s,l)=>s+q(l),0);
+ const tipo=$('msg-tipo').value,q=tipo==='semana'?l=>l.rSem:tipo==='hoje'?l=>c.agora[l.p.id]:l=>l.rFilme,resta=c.ls.reduce((s,l)=>s+q(l),0),gr=lista(q),np=pts(q);
+ const saiu=(n,quando)=>n?`${quando} já ${n===1?'saiu':'saíram'} ${pl(n,'prêmio','prêmios')} na roleta.`:'';
+ let a;
+ if(tipo==='semana')a=[saiu(c.tot('sem'),'Nesta semana'),resta?`Ainda ${resta===1?'resta':'restam'} ${pl(resta,'prêmio','prêmios')} até ${ddmm(c.fim)}!`:'Os prêmios desta semana acabaram. O próximo lote abre na semana que vem!'];
+ else if(tipo==='hoje')a=[saiu(c.tot('hoje'),'Hoje'),!c.ab?'A roleta está fechada agora e reabre às 8h. Prepare a sua venda!':resta?`Há ${pl(resta,'prêmio disponível','prêmios disponíveis')} agora!`:'O lote de hoje acabou. Fique de olho no próximo, que abre às 8h!'];
+ else{const g=c.ls.filter(l=>!l.p.pts),s=g.reduce((y,l)=>y+l.filme,0),rg=g.reduce((y,l)=>y+l.rFilme,0);a=[s?`Neste filme já ${s===1?'saiu':'saíram'} ${pl(s,'prêmio grande','prêmios grandes')}.`:'',rg?`Ainda ${rg===1?'resta':'restam'} ${pl(rg,'prêmio grande','prêmios grandes')} até ${ddmm(isoLocal(c.f.fim))}!`:'Todos os prêmios grandes deste filme já saíram.']}
+ const itens=[...gr,...(np&&tipo!=='grandes'?[`• Pacotes de pontos Livelo: ${nf(np)}`]:[])];
+ $('msg-txt').value=[`🎬 *${c.f.nome}*`,a.filter(Boolean).join(' '),...(itens.length?[itens.join('\n')]:[]),
+  ...(resta?[c.ab?'Vendeu nesta semana? Registre a proposta, acerte o quiz e gire agora mesmo a sua roleta!':'Vendeu nesta semana? Registre a proposta, acerte o quiz e gire quando a roleta abrir!','São até 2 giros por semana, das 8h às 22h (horário de Brasília). Quem chega primeiro, gira primeiro.']:[]),
+  ...(gr.length?['Viagens e produtos são entregues em carta de crédito no valor do prêmio.']:[]),`Saldo de ${quando}. Muda a cada giro.`].join('\n\n')}
+$('msg-txt').addEventListener('input',()=>{msgEditada=true});
+$('msg-tipo').addEventListener('change',()=>{msgEditada=false;$('msg-ok').textContent='';montaMsg(controle())});
+$('b-msg-at').addEventListener('click',()=>{msgEditada=false;rpc('admin_controle').then(x=>{A.ctl=x;$('msg-ok').textContent='Números atualizados.';renderCtl()},e=>{$('msg-ok').textContent=erroTxt(e)})});
+$('b-msg').addEventListener('click',()=>navigator.clipboard.writeText($('msg-txt').value).then(()=>$('msg-ok').textContent='Mensagem copiada. Cole no WhatsApp ou no e-mail.',()=>{$('msg-txt').select();$('msg-ok').textContent='Texto selecionado: use Copiar no seu aparelho.'}));
+$('b-ctl').addEventListener('click',()=>{const c=controle();copia([...c.ls.map(l=>[l.p.nome,l.hoje,l.sem,l.rSem,l.filme,l.rFilme,l.val,l.ent,l.ok]),['Total',...['hoje','sem','rSem','filme','rFilme','val','ent','ok'].map(c.tot)]],['premio','sairam_hoje','sairam_semana','restam_semana','sairam_filme','restam_filme','a_validar','a_entregar','entregues'],'ctl-msg','controle')});
+
+// ---------- calendário ----------
+const soma = o => PREMIOS.reduce((s, p) => s + (o[p.id] || 0), 0);
+function periodos(v) { const g = new Map(); A.cal.forEach((w, i) => { const k = v === 'semana' ? w.ini : v === 'mes' ? w.ini.slice(0, 7) : w.filme;
+    if (!g.has(k)) g.set(k, { nome: v === 'semana' ? `Semana ${i+1} · ${ddmm(isoLocal(w.ini))}` : v === 'mes' ? nomeMes(k) : A.filmes.find(f => f.n === k).nome, q: {}, s: {}, atual: false });
+    const x = g.get(k); if (isoLocal(w.ini) === semana(hojeMs())) x.atual = true; PREMIOS.forEach(p => { x.q[p.id] = (x.q[p.id] || 0) + (w.previsto[p.id] || 0); x.s[p.id] = (x.s[p.id] || 0) + (w.saiu[p.id] || 0); }); }); return [...g.values()]; }
+function renderCal() { const ps = periodos($('cal-v').value);
+  $('cal-th').innerHTML = '<th>Período</th>' + PREMIOS.map(p => `<th>${esc(p.nome)}</th>`).join('') + '<th>Total</th>';
+  const lin = (n, q, s, at) => `<tr${at ? ' style="background:#0f3a35"' : ''}><td><b>${esc(n)}</b></td>${PREMIOS.map(p => `<td>${nf(q[p.id])}${s[p.id] ? `<br><span class="okmsg small">saíram ${nf(s[p.id])}</span>` : ''}</td>`).join('')}<td><b>${nf(soma(q))}</b></td></tr>`;
+  const T = { q: {}, s: {} }; ps.forEach(x => PREMIOS.forEach(p => ['q','s'].forEach(k => T[k][p.id] = (T[k][p.id] || 0) + x[k][p.id])));
+  $('cal-tb').innerHTML = ps.map(x => lin(x.nome, x.q, x.s, x.atual)).join('') + lin('Total do ano', T.q, T.s); }
+$('cal-v').addEventListener('change', renderCal);
+$('b-cal').addEventListener('click', () => copia(periodos($('cal-v').value).map(x => [x.nome, ...PREMIOS.map(p => x.q[p.id]), ...PREMIOS.map(p => x.s[p.id])]), ['periodo', ...PREMIOS.map(p => 'previsto ' + p.nome), ...PREMIOS.map(p => 'saiu ' + p.nome)], 'cal-msg', 'calendario'));
+
+// ---------- conferência com o NewCon ----------
+let ncLinhas = null;
+function leCsv(t) { t = t.replace(/^\ufeff/, ''); const cab = t.split(/\r?\n/)[0], d = [';', '\t', ','].sort((a, b) => cab.split(b).length - cab.split(a).length)[0], out = []; let l = [''], asp = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i]; if (asp) { if (c === '"') { if (t[i+1] === '"') { l[l.length-1] += '"'; i++; } else asp = false; } else l[l.length-1] += c; }
+    else if (c === '"') asp = true; else if (c === d) l.push(''); else if (c === '\n') { out.push(l); l = ['']; } else if (c !== '\r') l[l.length-1] += c; }
+  out.push(l); return out.filter(x => x.some(y => y.trim())); }
+const semAc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function dataIso(s) { let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s.trim()); if (m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`; m = /^(\d{4}-\d{2}-\d{2})/.exec(s.trim()); return m ? m[1] : null; }
+function mostraNc(r) { $('nc-res').textContent = `${nf(r.conferem)} conferem · ${nf(r.sem_parcela)} aguardam a 1ª parcela · ${nf(r.irregulares)} irregulares · ${nf(r.nao_encontradas.length)} giros não estão no arquivo`;
+  $('nc-tb').innerHTML = [...r.linhas].sort((a, b) => (b.resultado === STATUS[4]) - (a.resultado === STATUS[4])).slice(0, 300).map(x => `<tr><td>${esc(x.proposta)}</td><td>${esc(x.vendedor)}</td><td>${esc(x.premio)}</td><td class="${x.resultado === STATUS[4] ? 'err' : ''}">${esc(x.resultado)}</td><td>${esc(x.motivo)}</td></tr>`).join(''); }
+$('nc-arq').addEventListener('change', async () => { const f = $('nc-arq').files[0]; ncLinhas = null; $('b-nc').classList.add('hide'); ['nc-res','nc-col','nc-msg'].forEach(i => $(i).textContent = ''); $('nc-tb').innerHTML = ''; if (!f) return;
+  try { const buf = await f.arrayBuffer(); let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { t = new TextDecoder('windows-1252').decode(buf); }
+    const L = leCsv(t), cab = L[0].map(semAc), acha = re => cab.findIndex(c => re.test(c)), ip = acha(/proposta/), id = acha(/adesao/) >= 0 ? acha(/adesao/) : acha(/data.*venda/), ic = acha(/chave|vendedor|matricula/), ig = acha(/parcela|paga|pagamento/);
+    if (ip < 0 || id < 0) throw Object.assign(new Error('Não encontrei as colunas de proposta e de data de adesão na primeira linha do arquivo.'), { negocio: true });
+    let ruins = 0; const v = L.slice(1).map(l => { const p = (l[ip] || '').replace(/\D/g, ''), d = dataIso(l[id] || ''), c = ic >= 0 ? (/P?\d{7}\b/i.exec(l[ic] || '') || [''])[0].toUpperCase() : ''; if (!p || !d) { ruins++; return null; }
+      return { proposta: p, data_adesao: d, chave_p: c ? (c[0] === 'P' ? c : 'P' + c) : '', parcela_paga: ig >= 0 && /^(s|sim|pag[ao]|1|x|true|quitad[ao])$/.test(semAc(l[ig] || '')) }; }).filter(Boolean);
+    $('nc-col').textContent = `Li ${nf(v.length)} linhas. Proposta: "${L[0][ip]}" · Data: "${L[0][id]}" · Vendedor: ${ic >= 0 ? '"' + L[0][ic] + '"' : 'não encontrado, essa conferência não será feita'} · 1ª parcela: ${ig >= 0 ? '"' + L[0][ig] + '"' : 'não encontrada, nada será liberado para entrega'}${ruins ? ` · ${ruins} linhas sem proposta ou data foram ignoradas` : ''}`;
+    const r = await rpc('admin_newcon', { p_linhas: v, p_aplicar: false }); mostraNc(r); ncLinhas = v; $('b-nc').classList.remove('hide'); $('b-nc').textContent = 'Confirmar e gravar';
+    if (r.irregulares) $('nc-msg').textContent = `Atenção: ${r.irregulares} giro(s) serão desclassificados e os vendedores, bloqueados.`;
+  } catch (e) { $('nc-col').textContent = e.negocio ? e.message : 'Não foi possível ler o arquivo. Confira se é um CSV.'; } });
+$('b-nc').addEventListener('click', async () => { if (!ncLinhas) return; $('b-nc').disabled = true;
+  try { const r = await rpc('admin_newcon', { p_linhas: ncLinhas, p_aplicar: true }); mostraNc(r); $('nc-msg').textContent = 'Conferência gravada.'; $('b-nc').classList.add('hide'); ncLinhas = null; await carregaAdm(); renderAdm(); } catch (e) { $('nc-msg').textContent = erroTxt(e); } $('b-nc').disabled = false; });
+$('b-ch').addEventListener('click', async () => { const l = $('ch-txt').value.split(/\n/).map(x => x.split(/[;\t,]/)).filter(x => x[0].trim()).map(x => ({ chave_p: x[0].trim().toUpperCase(), parceiro: (x[1] || '').trim() })), ruins = l.filter(x => !reChaveP.test(x.chave_p));
+  if (!l.length) return $('ch-msg').textContent = 'Cole pelo menos uma chave.'; if (ruins.length) return $('ch-msg').textContent = 'Chave inválida: ' + ruins.slice(0, 3).map(x => x.chave_p).join(', ');
+  try { const r = await rpc('admin_chaves', { p_linhas: l }); $('ch-msg').textContent = `${r.total} chaves habilitadas no total.`; $('ch-txt').value = ''; await carregaAdm(); renderAdm(); } catch (e) { $('ch-msg').textContent = erroTxt(e); } });
 
 // ---------- campos de login sem preenchimento automático ----------
 document.querySelectorAll('.sem-auto').forEach(i => { const lib = () => i.removeAttribute('readonly'); i.addEventListener('focus', lib); i.addEventListener('pointerdown', lib); i.addEventListener('touchstart', lib, { passive: true }); });
