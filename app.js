@@ -148,7 +148,7 @@ function evolucao() {
 }
 // pontos só caem para quem tem conta na Livelo: o aviso aparece na tela do prêmio e fica em "Meus prêmios"
 const ehLivelo = id => /^l\d+$/.test(id || '');
-const avisoLivelo = () => `<h3>Para receber os pontos, você precisa ter conta na Livelo</h3><p>Sem a conta, os pontos não são creditados. O cadastro é gratuito: use <b>o mesmo CPF</b> do seu cadastro aqui na roleta. Se você já tem conta com esse CPF, não precisa fazer nada.</p><a class="bt" href="https://www.livelo.com.br/" target="_blank" rel="noopener noreferrer">Criar minha conta na Livelo</a><p class="mut small">No site, clique em "Criar conta". Seu cadastro na roleta é com CNPJ? Confirme como receber os pontos: parceiros.consorcio@bb.com.br.</p>`;
+const avisoLivelo = () => `<h3>Para receber os pontos, você precisa ter conta na Livelo</h3><p>Sem a conta, os pontos não são creditados. O cadastro é gratuito: use <b>${perfil?.pj ? 'o CPF do responsável' : 'o mesmo CPF'}</b> que você informou no cadastro da roleta. Se já existe conta com esse CPF, não precisa fazer nada.</p><a class="bt" href="https://www.livelo.com.br/" target="_blank" rel="noopener noreferrer">Criar minha conta na Livelo</a><p class="mut small">No site, clique em "Criar conta". Dúvidas: parceiros.consorcio@bb.com.br.</p>`;
 function pintaLivelo(id, sim) { $(id).innerHTML = sim ? avisoLivelo() : ''; $(id).classList.toggle('hide', !sim); }
 function encerra(r, novoSelo, seq) {
   pintaLivelo('fim-livelo', ehLivelo(r.premio_id));
@@ -235,9 +235,13 @@ async function abreReg() { msg('reg-err', ''); $('reg-corpo').textContent = 'Car
 document.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', abreReg)); $('reg-x').addEventListener('click', () => $('reg').close());
 $('f-cad').addEventListener('submit', async e => { e.preventDefault();
   try { const vista = reg?.versao; await pegaReg(); if (vista !== reg.versao) { $('c-ok').checked = false; throw Object.assign(new Error('O regulamento tem uma versão nova. Leia e aceite para continuar.'), { negocio: true }); }
-    await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value, p_regulamento: reg.versao, p_divulga: $('c-div').checked });
+    await rpc('cadastrar', { p_nome: $('c-nome').value, p_apelido: $('c-apelido').value, p_cpf: $('c-cpf').value, p_celular: $('c-cel').value, p_email: $('c-email').value, p_parceiro: $('c-parc').value, p_regulamento: reg.versao, p_divulga: $('c-div').checked, p_cpf_resp: ehCnpj() ? $('c-resp').value : null });
     await carregaPainel(); msg('cad-err', ''); home(); } catch (err) { msg('cad-err', erroTxt(err)); } });
-function preencheCad() { if (perfil) { $('c-nome').value = perfil.nome || ''; $('c-apelido').value = perfil.apelido || ''; $('c-cel').value = perfil.celular || ''; $('c-email').value = perfil.email || ''; $('c-parc').value = perfil.parceiro || ''; $('c-cpf').value = ''; $('c-cpf').required = false; $('cad-tit').textContent = 'Atualize seu cadastro'; } ['c-nome','c-cpf'].forEach(i => $(i).disabled = !!perfil); $('c-ok').checked = false; $('c-div').checked = !!perfil?.divulga; msg('cad-err', ''); show('v-cad'); pegaReg().catch(e => msg('cad-err', erroTxt(e))); }
+// com CNPJ, pede também o CPF do responsável: a Livelo credita os pontos em conta de CPF
+const ehCnpj = () => !perfil && $('c-cpf').value.replace(/[^0-9A-Za-z]/g, '').length > 11;
+function pedeResp() { const s = ehCnpj(); $('bx-resp').classList.toggle('hide', !s); $('c-resp').required = s; if (!s) $('c-resp').value = ''; }
+$('c-cpf').addEventListener('input', pedeResp);
+function preencheCad() { if (perfil) { $('c-nome').value = perfil.nome || ''; $('c-apelido').value = perfil.apelido || ''; $('c-cel').value = perfil.celular || ''; $('c-email').value = perfil.email || ''; $('c-parc').value = perfil.parceiro || ''; $('c-cpf').value = ''; $('c-cpf').required = false; $('cad-tit').textContent = 'Atualize seu cadastro'; } ['c-nome','c-cpf'].forEach(i => $(i).disabled = !!perfil); $('c-ok').checked = false; pedeResp(); $('c-div').checked = !!perfil?.divulga; msg('cad-err', ''); show('v-cad'); pegaReg().catch(e => msg('cad-err', erroTxt(e))); }
 $('b-editar').addEventListener('click', preencheCad);
 
 $('f-prop').addEventListener('submit', async e => { e.preventDefault();
@@ -512,8 +516,8 @@ function periodoRl() { const seg = semana(hojeMs()), v = $('rl-per').value, D = 
 $('rl-per').addEventListener('change', periodoRl);
 $('b-rl').addEventListener('click', async () => { const b = $('b-rl'); b.disabled = true; $('rl-msg').textContent = 'Preparando…';
   try { const r = await rpc('admin_relatorio', { p_de: $('rl-de').value || null, p_ate: $('rl-ate').value || null }), L = r.linhas, dd = s => s ? s.slice(0, 10).split('-').reverse().join('/') : '';
-    const cab = ['Proposta','Vendedor','Chave P','CPF ou CNPJ','Celular','E-mail','Parceiro','Prêmio','Valor da carta (R$)','Data do giro','Venda informada','Segmento','Crédito (R$)','Adesão no NewCon','Chave P no NewCon','CPF ou CNPJ no NewCon','1ª parcela','Status','Conferência','Conferido em','Conferido por','Status alterado em','Alterado por','Exceção','Autoriza divulgar o nome'];
-    const lin = g => [g.proposta, g.nome, g.chave_p, g.cpf, g.celular, g.email, g.parceiro, PR[g.premio_id]?.nome || g.premio, PR[g.premio_id]?.v ?? '', dt(g.giro_em), dd(g.data_venda), g.segmento, +g.credito || '', dd(g.nc_data), g.nc_chave, g.nc_cpf, g.nc_em ? (g.nc_paga ? 'Paga' : 'Não paga') : '', g.status, g.conferencia, dt(g.nc_em), g.nc_por, dt(g.status_em), g.status_por, g.excecao, g.divulga ? 'Sim' : 'Não'];
+    const cab = ['Proposta','Vendedor','Chave P','CPF ou CNPJ','Celular','E-mail','Parceiro','Prêmio','Valor da carta (R$)','Data do giro','Venda informada','Segmento','Crédito (R$)','Adesão no NewCon','Chave P no NewCon','CPF ou CNPJ no NewCon','1ª parcela','Status','Conferência','Conferido em','Conferido por','Status alterado em','Alterado por','Exceção','Autoriza divulgar o nome','CPF para os pontos Livelo'];
+    const lin = g => [g.proposta, g.nome, g.chave_p, g.cpf, g.celular, g.email, g.parceiro, PR[g.premio_id]?.nome || g.premio, PR[g.premio_id]?.v ?? '', dt(g.giro_em), dd(g.data_venda), g.segmento, +g.credito || '', dd(g.nc_data), g.nc_chave, g.nc_cpf, g.nc_em ? (g.nc_paga ? 'Paga' : 'Não paga') : '', g.status, g.conferencia, dt(g.nc_em), g.nc_por, dt(g.status_em), g.status_por, g.excecao, g.divulga ? 'Sim' : 'Não', PR[g.premio_id]?.v ? '' : g.cpf_livelo];
     // lista pronta para os banners: só prêmio validado e só quem autorizou. Do CPF ou CNPJ, só os dois últimos dígitos; nunca chave P nem contato
     const curto = g => { const n = String(g.nome || '').trim().split(/\s+/); return String(g.cpf).length === 14 || n.length < 2 ? n.join(' ') : `${n[0]} ${n[n.length-1][0].toUpperCase()}.`; };
     const val = L.filter(g => g.status === STATUS[1] || g.status === STATUS[2]), irr = L.filter(g => devolve(g.status)), ag = L.filter(g => g.status === STATUS[0]);

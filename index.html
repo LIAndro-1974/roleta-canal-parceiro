@@ -129,6 +129,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
       <div><label for="c-nome">Nome completo ou razão social</label><input id="c-nome" required autocomplete="name"></div>
       <div><label for="c-apelido">Apelido <span class="mut small">(opcional: como quer ser chamado)</span></label><input id="c-apelido" maxlength="20" autocomplete="nickname"></div>
       <div><label for="c-cpf">CPF ou CNPJ</label><input id="c-cpf" required maxlength="20" autocapitalize="characters" placeholder="CPF, ou CNPJ se você vende como empresa ou MEI"></div>
+      <div id="bx-resp" class="hide"><label for="c-resp">CPF do responsável <span class="mut small">(só para receber os pontos Livelo)</span></label><input id="c-resp" maxlength="14" inputmode="numeric" placeholder="000.000.000-00"></div>
       <div><label for="c-cel">Celular (WhatsApp)</label><input id="c-cel" required inputmode="tel" placeholder="(61) 90000-0000"></div>
       <div><label for="c-email">E-mail</label><input id="c-email" type="email" required autocomplete="email"></div>
       <div><label for="c-parc">Empresa parceira</label><input id="c-parc" required></div>
@@ -136,7 +137,7 @@ body.so-vitrine #v-entrar,body.so-vitrine #v-cad,body.so-vitrine #v-recuperar,bo
     <div class="regbox"><div><b id="reg-tit">Regulamento dos vendedores</b><span class="mut small" id="reg-rot"></span></div><button type="button" class="ghost" data-reg>Ler o regulamento</button></div>
     <label class="row" style="font-weight:400;flex-wrap:nowrap;align-items:flex-start"><input id="c-ok" type="checkbox" required style="width:auto;flex:none;margin-top:6px"> <span>Li e aceito o regulamento<span id="reg-ace"></span> e autorizo o uso dos meus dados para gestão e auditoria da campanha (LGPD).</span></label>
     <label class="row" style="font-weight:400;flex-wrap:nowrap;align-items:flex-start"><input id="c-div" type="checkbox" style="width:auto;flex:none;margin-top:6px"> <span><b>Opcional:</b> se eu ganhar, autorizo a BB Consórcios a divulgar meu nome, os dois últimos dígitos do meu CPF ou CNPJ, minha empresa parceira e o prêmio no Portal Parceiro e nos canais de WhatsApp da campanha. <span class="mut">Você participa do mesmo jeito sem marcar e pode mudar de ideia em "Editar meu cadastro".</span></span></label>
-    <div class="livelo" style="margin-top:14px"><p style="margin:0"><b>Já tem conta na Livelo?</b> A roleta também dá pontos Livelo, e eles só caem para quem tem conta com o mesmo CPF deste cadastro. Se ainda não tem, <a href="https://www.livelo.com.br/" target="_blank" rel="noopener noreferrer" style="color:var(--acc);font-weight:800">crie a sua agora, é gratuito</a>. Você pode girar mesmo sem a conta.</p></div>
+    <div class="livelo" style="margin-top:14px"><p style="margin:0"><b>Já tem conta na Livelo?</b> A roleta também dá pontos Livelo, e eles só caem para quem tem conta com o CPF informado aqui. Quem se cadastra com CNPJ usa a conta do CPF do responsável. Se ainda não tem, <a href="https://www.livelo.com.br/" target="_blank" rel="noopener noreferrer" style="color:var(--acc);font-weight:800">crie a sua agora, é gratuito</a>. Você pode girar mesmo sem a conta.</p></div>
     <p id="cad-err" class="err hide"></p>
     <div class="row" style="margin-top:12px"><button type="submit">Salvar cadastro</button></div>
   </form>
@@ -516,6 +517,6 @@ td select{padding:6px;font-size:14px;min-width:160px}
 #reg-corpo{overflow:auto;padding:8px 20px 24px;flex:1 1 auto;outline-offset:-3px}#reg-corpo h2{font-size:24px;margin-top:12px}#reg-corpo h3{margin-top:26px}#reg-corpo .scroll{overflow-x:auto}#reg-corpo td,#reg-corpo th{white-space:nowrap}
 </style>
 <dialog id="reg" aria-labelledby="reg-nome"><header><p><b id="reg-nome">Regulamento</b><span class="mut small" id="reg-ver"></span></p></header><div id="reg-corpo" tabindex="0"></div><footer><p id="reg-err" class="err hide"></p><a id="reg-pdf" class="hide" style="color:var(--acc);font-weight:800;padding:10px">Baixar o PDF</a><button type="button" id="reg-x">Fechar</button></footer></dialog>
-<script src="app.js?v=202612324"></script>
+<script src="app.js?v=202612325"></script>
 </body>
 </html>

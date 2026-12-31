@@ -1,0 +1,2 @@
+-- aplicada em 31/12/2026 (migração cpf_responsavel_livelo): coluna vendedores.cpf_resp, obrigatória só para CNPJ;
+-- cadastrar() recebe p_cpf_resp, meu_painel() não devolve o CPF e informa pj, admin_relatorio() traz cpf_livelo.
